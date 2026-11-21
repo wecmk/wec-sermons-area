@@ -1,34 +1,35 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\App\Entity;
 
+use App\Entity\UploadedContentRange;
 use PHPUnit\Framework\TestCase;
 
-class UploadedContentRangeTest extends TestCase
+final class UploadedContentRangeTest extends TestCase
 {
-    public function testStartsAtWithZero()
+    public function testStartsAtWithZero(): void
     {
-        $range = new \App\Entity\UploadedContentRange("bytes 0-524287/2000000");
+        $range = new UploadedContentRange('bytes 0-524287/2000000');
         $this->assertEquals(0, $range->startsAt());
         $this->assertEquals(524287, $range->endsAt());
         $this->assertEquals(2000000, $range->totalSize());
         $this->assertEquals(524288, $range->length());
     }
-    
-    public function testStartsAtWith100()
+
+    public function testStartsAtWith100(): void
     {
-        $range = new \App\Entity\UploadedContentRange("bytes 100-637285/4000000");
-        print_r($range->startsAt());
+        $range = new UploadedContentRange('bytes 100-637285/4000000');
         $this->assertEquals(100, $range->startsAt());
         $this->assertEquals(637285, $range->endsAt());
         $this->assertEquals(4000000, $range->totalSize());
         $this->assertEquals(637186, $range->length());
     }
-    
-    public function testStartsAtWith400Offset()
+
+    public function testStartsAtWith400Offset(): void
     {
-        $range = new \App\Entity\UploadedContentRange("bytes 0-198/200");
-        print_r($range->startsAt());
+        $range = new UploadedContentRange('bytes 0-198/200');
         $this->assertEquals(0, $range->startsAt());
         $this->assertEquals(198, $range->endsAt());
         $this->assertEquals(200, $range->totalSize());
