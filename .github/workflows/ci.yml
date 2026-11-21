@@ -54,8 +54,9 @@ jobs:
       - name: Warm up test cache
         run: php bin/console cache:warmup --env=test
 
-      - name: Lint Twig templates and YAML config
+      - name: Lint Symfony container, Twig templates, and YAML config
         run: |
+          php bin/console lint:container --env=test
           php bin/console lint:twig templates --env=test
           php bin/console lint:yaml config --parse-tags --env=test
 
