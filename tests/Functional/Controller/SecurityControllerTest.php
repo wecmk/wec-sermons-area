@@ -62,6 +62,12 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         self::assertResponseRedirects('/login');
     }
 
+    public function testApiLoginLinkRequiresAuthentication(): void
+    {
+        $this->client->request('GET', '/api/loginlink');
+        self::assertResponseStatusCodeSame(401);
+    }
+
     public function testApiLoginLinkGeneratesWorkingLoginUrl(): void
     {
         $this->createUser('apiuser', 'apipass123', ['ROLE_USER']);

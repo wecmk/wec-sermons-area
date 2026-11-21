@@ -11,6 +11,18 @@ use App\Tests\Functional\DatabaseWebTestCase;
 
 final class AdminDashboardTest extends DatabaseWebTestCase
 {
+    public function testRegularUserIsDeniedAccessToAdmin(): void
+    {
+        $member = $this->createUser('member', 'secret123', ['ROLE_USER']);
+        $this->client->loginUser($member);
+
+        $this->client->request('GET', '/admin');
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('GET', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(EventCrudController::class));
+        self::assertResponseStatusCodeSame(403);
+    }
+
     public function testAdminDashboardAndCrudPagesLoadForAdmin(): void
     {
         $admin = $this->createUser('admin', 'secret123', ['ROLE_ADMIN']);

@@ -21,8 +21,12 @@ class UserLoginEvent implements EventSubscriberInterface
             LoginSuccessEvent::class => 'onLoginSuccess'
         ];
     }
-    public function onLoginSuccess(LoginSuccessEvent $event)
+    public function onLoginSuccess(LoginSuccessEvent $event): void
     {
+        if ($event->getFirewallName() !== 'main') {
+            return;
+        }
+
         if ($this->security->isGranted('ROLE_API')) {
             /** @var User $user */
             $user = $event->getUser();

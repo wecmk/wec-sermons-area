@@ -164,7 +164,6 @@ abstract class DatabaseWebTestCase extends WebTestCase
         bool $canBePublic = true
     ): AttachmentMetadataType {
         $entity = new AttachmentMetadataType($type, $name, $name . ' description', $canBePublic);
-        $entity->setCanBePublic($canBePublic);
         $this->em->persist($entity);
         $this->em->flush();
 

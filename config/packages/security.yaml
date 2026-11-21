@@ -11,7 +11,7 @@ security:
             entity:
                 class: App\Entity\User
                 property: username
-        # used to reload user from session & other features (e.g. switch_user)
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -38,21 +38,12 @@ security:
                 signature_properties: ['id']
                 lifetime: 316224000
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
-        #- { path: ^/admin, roles: ROLE_ADMIN }
-        - { path: ^/api, roles: PUBLIC_ACCESS }
-        - { path: ^/api/you_tube_live_services, roles: [PUBLIC_ACCESS ] }
-        - { path: ^/api/attachments, roles: PUBLIC_ACCESS }
-        - { path: ^/api/authentication_token, roles: PUBLIC_ACCESS }
-        - { path: ^/api/public_, roles: PUBLIC_ACCESS }
-        - { path: ^/login, role: PUBLIC_ACCESS }
-        - { path: ^/register, role: PUBLIC_ACCESS }
-        - { path: ^/reset_password, role: PUBLIC_ACCESS }
-        - { path: ^/contact, role: PUBLIC_ACCESS }
-        - { path: ^/api/v2/public, role: PUBLIC_ACCESS }
-        - { path: ^/, role: ROLE_USER }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/api/you_tube_live_services, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/publicsermon, roles: PUBLIC_ACCESS }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }

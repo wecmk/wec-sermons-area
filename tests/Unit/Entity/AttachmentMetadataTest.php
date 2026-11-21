@@ -22,7 +22,6 @@ final class AttachmentMetadataTest extends TestCase
     public function testPrivateTypeForcesAttachmentNotPublic(): void
     {
         $type = new AttachmentMetadataType('sermon-notes', 'Sermon Notes', 'Never public', false);
-        $type->setCanBePublic(false);
         $attachment = new AttachmentMetadata();
         $attachment->setType($type)->setIsPublic(true);
 

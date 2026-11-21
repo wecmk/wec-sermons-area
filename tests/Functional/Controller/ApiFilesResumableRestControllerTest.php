@@ -9,8 +9,27 @@ use App\Tests\Functional\DatabaseWebTestCase;
 
 final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
 {
+    public function testUnauthenticatedResumableUploadReturnsUnauthorized(): void
+    {
+        $event = $this->createEvent(title: 'Upload Auth Test');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'Hello', isPublic: true, complete: false);
+
+        $this->client->request(
+            'PUT',
+            '/api/attachment_metadatas/' . $attachment->getUuid()->toString() . '/binary',
+            [],
+            [],
+            ['HTTP_Content-Range' => 'bytes 0-4/5'],
+            'Hello'
+        );
+
+        self::assertResponseStatusCodeSame(401);
+    }
+
     public function testResumableChunkedUploadSucceedsWithValidHash(): void
     {
+        $this->createUser('uploader', 'uploadpass', ['ROLE_API']);
         $event = $this->createEvent(title: 'Upload Test');
         $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
 
@@ -33,7 +52,11 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
             '/api/attachment_metadatas/' . $uuid . '/binary',
             [],
             [],
-            ['HTTP_Content-Range' => 'bytes 0-5/12'],
+            [
+                'HTTP_Content-Range' => 'bytes 0-5/12',
+                'PHP_AUTH_USER' => 'uploader',
+                'PHP_AUTH_PW' => 'uploadpass',
+            ],
             'Hello,'
         );
         self::assertResponseStatusCodeSame(308);
@@ -45,7 +68,11 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
             '/api/attachment_metadatas/' . $uuid . '/binary',
             [],
             [],
-            ['HTTP_Content-Range' => 'bytes 6-11/12'],
+            [
+                'HTTP_Content-Range' => 'bytes 6-11/12',
+                'PHP_AUTH_USER' => 'uploader',
+                'PHP_AUTH_PW' => 'uploadpass',
+            ],
             ' WEC!!'
         );
         self::assertResponseStatusCodeSame(201);
@@ -58,6 +85,7 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
 
     public function testResumableUploadRejectsHashMismatch(): void
     {
+        $this->createUser('uploader', 'uploadpass', ['ROLE_API']);
         $event = $this->createEvent(title: 'Bad Hash Test');
         $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
         $attachment = $this->createAttachment(
@@ -74,7 +102,11 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
             '/api/attachment_metadatas/' . $attachment->getUuid()->toString() . '/binary',
             [],
             [],
-            ['HTTP_Content-Range' => 'bytes 0-15/16'],
+            [
+                'HTTP_Content-Range' => 'bytes 0-15/16',
+                'PHP_AUTH_USER' => 'uploader',
+                'PHP_AUTH_PW' => 'uploadpass',
+            ],
             'corrupted-string'
         );
 
