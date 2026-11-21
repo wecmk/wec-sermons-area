@@ -1,0 +1,15 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - src/DataPersister/AttachmentMetadataPersister.php
+        - src/DataProvider/PublicSermonsProvider.php
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    scanDirectories:
+        - var/cache/test/Symfony/Config

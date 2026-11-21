@@ -1,0 +1,12 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Services\Filesystem\WecFilesystem:
+        arguments:
+            $filesystemBasePath: '%kernel.project_dir%/var/test-media/'
+
+    App\Services\Filesystem\FilesystemService:
+        arguments:
+            $fileRootPath: '%kernel.project_dir%/var/test-media'

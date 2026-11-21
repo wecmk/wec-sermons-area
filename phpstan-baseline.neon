@@ -1,0 +1,561 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Comparison operation \"\\>\\=\" between int\\<3, max\\> and 3 is always true\\.$#"
+			count: 1
+			path: src/Command/DatestampSeriesCommand.php
+
+		-
+			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$attachmentMetadataTypeFixtures\\.$#"
+			count: 1
+			path: src/Command/InitCommand.php
+
+		-
+			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$messageFixture\\.$#"
+			count: 1
+			path: src/Command/InitCommand.php
+
+		-
+			message: "#^Constructor of class App\\\\Command\\\\PullyoutubetitlesCommand has an unused parameter \\$security\\.$#"
+			count: 1
+			path: src/Command/PullyoutubetitlesCommand.php
+
+		-
+			message: "#^Variable \\$stringParts might not be defined\\.$#"
+			count: 2
+			path: src/Command/PullyoutubetitlesCommand.php
+
+		-
+			message: "#^Property App\\\\Command\\\\RenewOAuth2Command\\:\\:\\$clientRegistry is never read, only written\\.$#"
+			count: 1
+			path: src/Command/RenewOAuth2Command.php
+
+		-
+			message: "#^Property App\\\\Command\\\\RenewOAuth2Command\\:\\:\\$entityManager is never read, only written\\.$#"
+			count: 1
+			path: src/Command/RenewOAuth2Command.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$attachment$#"
+			count: 1
+			path: src/Controller/AttachmentController.php
+
+		-
+			message: "#^Call to an undefined method League\\\\OAuth2\\\\Client\\\\Provider\\\\ResourceOwnerInterface\\:\\:getName\\(\\)\\.$#"
+			count: 2
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Caught class App\\\\Controller\\\\MissingAuthorizationCodeException not found\\.$#"
+			count: 1
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Method KnpU\\\\OAuth2ClientBundle\\\\Client\\\\OAuth2ClientInterface\\:\\:redirect\\(\\) invoked with 1 parameter, 2 required\\.$#"
+			count: 1
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$request$#"
+			count: 2
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$security$#"
+			count: 1
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Throwing object of an unknown class App\\\\Controller\\\\MissingAuthorizationCodeException\\.$#"
+			count: 1
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Unreachable statement \\- code above always terminates\\.$#"
+			count: 1
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Parameter \\#1 \\$uuid of method App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:generateBinaryFileResponse\\(\\) expects Ramsey\\\\Uuid\\\\UuidInterface, int\\|null given\\.$#"
+			count: 1
+			path: src/Controller/PublicSermonsController.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Entity\\\\User\\:\\:getPlainPassword\\(\\)\\.$#"
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: "#^Call to method encodePassword\\(\\) on an unknown class Symfony\\\\Component\\\\Security\\\\Core\\\\Encoder\\\\UserPasswordEncoderInterface\\.$#"
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: "#^Parameter \\#3 \\$roles of class Symfony\\\\Component\\\\Security\\\\Core\\\\Authentication\\\\Token\\\\UsernamePasswordToken constructor expects array\\<string\\>, string given\\.$#"
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: "#^Parameter \\$encoder of method App\\\\Controller\\\\RegistrationController\\:\\:register\\(\\) has invalid type Symfony\\\\Component\\\\Security\\\\Core\\\\Encoder\\\\UserPasswordEncoderInterface\\.$#"
+			count: 1
+			path: src/Controller/RegistrationController.php
+
+		-
+			message: "#^Call to method encodePassword\\(\\) on an unknown class Symfony\\\\Component\\\\Security\\\\Core\\\\Encoder\\\\UserPasswordEncoderInterface\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Call to method setPassword\\(\\) on an unknown class AppBundle\\\\Entity\\\\User\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Call to method setPasswordRequestToken\\(\\) on an unknown class AppBundle\\\\Entity\\\\User\\.$#"
+			count: 2
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Class AppBundle\\\\Entity\\\\User not found\\.$#"
+			count: 4
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Class AppBundle\\\\Form\\\\NewPasswordType not found\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Class AppBundle\\\\Form\\\\PasswordRequestType not found\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Parameter \\#1 \\$user of class Symfony\\\\Component\\\\Security\\\\Core\\\\Authentication\\\\Token\\\\UsernamePasswordToken constructor expects Symfony\\\\Component\\\\Security\\\\Core\\\\User\\\\UserInterface, AppBundle\\\\Entity\\\\User given\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Parameter \\#3 \\$roles of class Symfony\\\\Component\\\\Security\\\\Core\\\\Authentication\\\\Token\\\\UsernamePasswordToken constructor expects array\\<string\\>, string given\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Parameter \\$encoder of method App\\\\Controller\\\\ResettingController\\:\\:resetPasswordCheck\\(\\) has invalid type Symfony\\\\Component\\\\Security\\\\Core\\\\Encoder\\\\UserPasswordEncoderInterface\\.$#"
+			count: 1
+			path: src/Controller/ResettingController.php
+
+		-
+			message: "#^Method Symfony\\\\Component\\\\Security\\\\Http\\\\LoginLink\\\\LoginLinkHandlerInterface\\:\\:createLoginLink\\(\\) invoked with 3 parameters, 1\\-2 required\\.$#"
+			count: 1
+			path: src/Controller/SecurityController.php
+
+		-
+			message: "#^Binary operation \"\\+\" between string and 10 results in an error\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Binary operation \"\\-\" between string and 10 results in an error\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Method App\\\\Controller\\\\SermonsController\\:\\:index\\(\\) has invalid return type App\\\\Controller\\\\Responsen\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^PHPDoc tag @return with type App\\\\Controller\\\\Responsen is not subtype of native type Symfony\\\\Component\\\\HttpFoundation\\\\Response\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Parameter \\#2 \\$callback of function usort expects callable\\(App\\\\Entity\\\\Series, App\\\\Entity\\\\Series\\)\\: int, 'strcmp' given\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Parameter \\#2 \\$default of method Symfony\\\\Component\\\\HttpFoundation\\\\InputBag\\<string\\>\\:\\:get\\(\\) expects string\\|null, int given\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Property App\\\\Controller\\\\SermonsController\\:\\:\\$eventRepository is never read, only written\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Controller\\\\TeamsController\\:\\:getDoctrine\\(\\)\\.$#"
+			count: 3
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Call to method getId\\(\\) on an unknown class App\\\\Controller\\\\Teams\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Call to method setImageAsBase64\\(\\) on an unknown class App\\\\Controller\\\\Teams\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Instantiated class App\\\\Controller\\\\Teams not found\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Parameter \\$team of method App\\\\Controller\\\\TeamsController\\:\\:delete\\(\\) has invalid type App\\\\Controller\\\\Teams\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Parameter \\$team of method App\\\\Controller\\\\TeamsController\\:\\:edit\\(\\) has invalid type App\\\\Controller\\\\Teams\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Parameter \\$team of method App\\\\Controller\\\\TeamsController\\:\\:show\\(\\) has invalid type App\\\\Controller\\\\Teams\\.$#"
+			count: 1
+			path: src/Controller/TeamsController.php
+
+		-
+			message: "#^Call to method findOneBy\\(\\) on an unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\.$#"
+			count: 3
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository \\(App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\) does not accept App\\\\Repository\\\\AttachmentMetadataTypeRepository\\.$#"
+			count: 1
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository has unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository as its type\\.$#"
+			count: 1
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^PHPDoc tag @return with type array\\|null is not subtype of native type array\\.$#"
+			count: 1
+			path: src/DataProvider/YouTubeLiveServicesProvider.php
+
+		-
+			message: "#^Variable \\$event in PHPDoc tag @var does not exist\\.$#"
+			count: 1
+			path: src/DataProvider/YouTubeLiveServicesProvider.php
+
+		-
+			message: "#^Constructor of class App\\\\Entity\\\\AttachmentMetadataType has an unused parameter \\$canBePublic\\.$#"
+			count: 1
+			path: src/Entity/AttachmentMetadataType.php
+
+		-
+			message: "#^Class App\\\\Repository\\\\SpeakerRepository not found\\.$#"
+			count: 1
+			path: src/Entity/Teams.php
+
+		-
+			message: "#^Cannot call method toString\\(\\) on int\\.$#"
+			count: 2
+			path: src/EventListener/AttachmentMetadataDeletedNotifier.php
+
+		-
+			message: "#^Property App\\\\EventListener\\\\AttachmentMetadataDeletedNotifier\\:\\:\\$id is unused\\.$#"
+			count: 1
+			path: src/EventListener/AttachmentMetadataDeletedNotifier.php
+
+		-
+			message: "#^Call to an undefined method Doctrine\\\\Persistence\\\\ObjectManager\\:\\:createQueryBuilder\\(\\)\\.$#"
+			count: 1
+			path: src/EventListener/UpdateShortIdEventListener.php
+
+		-
+			message: "#^Cannot call method getName\\(\\) on string\\.$#"
+			count: 1
+			path: src/Form/PublicSermonType.php
+
+		-
+			message: "#^Call to method setDefaults\\(\\) on an unknown class Symfony\\\\Component\\\\OptionsResolver\\\\OptionsResolverInterface\\.$#"
+			count: 1
+			path: src/Form/PublishQuestionType.php
+
+		-
+			message: "#^Parameter \\$resolver of method App\\\\Form\\\\PublishQuestionType\\:\\:setDefaultOptions\\(\\) has invalid type Symfony\\\\Component\\\\OptionsResolver\\\\OptionsResolverInterface\\.$#"
+			count: 2
+			path: src/Form/PublishQuestionType.php
+
+		-
+			message: "#^Class App\\\\Entity\\\\AttachmentInput not found\\.$#"
+			count: 1
+			path: src/Repository/AttachmentInputRepository.php
+
+		-
+			message: "#^Class App\\\\Entity\\\\EventAttachment not found\\.$#"
+			count: 1
+			path: src/Repository/EventAttachmentRepository.php
+
+		-
+			message: "#^Parameter \\#1 \\$registry of method Doctrine\\\\Bundle\\\\DoctrineBundle\\\\Repository\\\\LazyServiceEntityRepository\\<object\\>\\:\\:__construct\\(\\) expects Doctrine\\\\Persistence\\\\ManagerRegistry, Doctrine\\\\Common\\\\Persistence\\\\ManagerRegistry given\\.$#"
+			count: 1
+			path: src/Repository/EventAttachmentRepository.php
+
+		-
+			message: "#^Parameter \\$registry of method App\\\\Repository\\\\EventAttachmentRepository\\:\\:__construct\\(\\) has invalid type Doctrine\\\\Common\\\\Persistence\\\\ManagerRegistry\\.$#"
+			count: 1
+			path: src/Repository/EventAttachmentRepository.php
+
+		-
+			message: "#^Method App\\\\Repository\\\\EventRepository\\:\\:findAllCount\\(\\) should return Doctrine\\\\ORM\\\\Tools\\\\Pagination\\\\Paginator but returns bool\\|float\\|int\\|string\\|null\\.$#"
+			count: 1
+			path: src/Repository/EventRepository.php
+
+		-
+			message: "#^PHPDoc tag @var has invalid value \\(\\$query Query\\)\\: Unexpected token \"\\$query\", expected type at offset 9$#"
+			count: 1
+			path: src/Repository/EventRepository.php
+
+		-
+			message: "#^Class App\\\\Entity\\\\Name not found\\.$#"
+			count: 1
+			path: src/Repository/NameRepository.php
+
+		-
+			message: "#^Parameter \\#1 \\$registry of method Doctrine\\\\Bundle\\\\DoctrineBundle\\\\Repository\\\\LazyServiceEntityRepository\\<object\\>\\:\\:__construct\\(\\) expects Doctrine\\\\Persistence\\\\ManagerRegistry, Doctrine\\\\Common\\\\Persistence\\\\ManagerRegistry given\\.$#"
+			count: 1
+			path: src/Repository/UploadedContentRepository.php
+
+		-
+			message: "#^Parameter \\$registry of method App\\\\Repository\\\\UploadedContentRepository\\:\\:__construct\\(\\) has invalid type Doctrine\\\\Common\\\\Persistence\\\\ManagerRegistry\\.$#"
+			count: 1
+			path: src/Repository/UploadedContentRepository.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$repository is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentService.php
+
+		-
+			message: "#^Class App\\\\Entity\\\\AttachmentMetadataType constructor invoked with 0 parameters, 3\\-4 required\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentTypeService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\Attachment\\\\AttachmentTypeService\\:\\:create\\(\\) should return array but returns App\\\\Entity\\\\AttachmentMetadataType\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentTypeService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentTypeService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentTypeService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\DbEventSearchService\\:\\:\\$index is unused\\.$#"
+			count: 1
+			path: src/Services/Event/DbEventSearchService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\DbEventSearchService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/DbEventSearchService.php
+
+		-
+			message: "#^Parameter \\$id of method App\\\\Services\\\\Event\\\\EventService\\:\\:getById\\(\\) has invalid type App\\\\Services\\\\Event\\\\type\\.$#"
+			count: 1
+			path: src/Services/Event/EventService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\EventService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/EventService.php
+
+		-
+			message: "#^Call to method addMust\\(\\) on an unknown class Elastica\\\\Query\\\\BoolQuery\\.$#"
+			count: 4
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Call to method addShould\\(\\) on an unknown class Elastica\\\\Query\\\\BoolQuery\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Call to method addSort\\(\\) on an unknown class Elastica\\\\Query\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Call to method setPath\\(\\) on an unknown class Elastica\\\\Query\\\\Nested\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Call to method setQuery\\(\\) on an unknown class Elastica\\\\Query\\\\Nested\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Call to method setQuery\\(\\) on an unknown class Elastica\\\\Query\\\\QueryString\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Instantiated class Elastica\\\\Query not found\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Instantiated class Elastica\\\\Query\\\\BoolQuery not found\\.$#"
+			count: 5
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Instantiated class Elastica\\\\Query\\\\Match not found\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Instantiated class Elastica\\\\Query\\\\Nested not found\\.$#"
+			count: 2
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Instantiated class Elastica\\\\Query\\\\QueryString not found\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Parameter \\$index of method App\\\\Services\\\\Event\\\\IndexEventSearchService\\:\\:__construct\\(\\) has invalid type FOS\\\\ElasticaBundle\\\\Finder\\\\TransformedFinder\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\IndexEventSearchService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\IndexEventSearchService\\:\\:\\$repository is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/IndexEventSearchService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\PublicSermonsService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/PublicSermonsService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$id$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$fileRootPath is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$paramRootPath is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$repository is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Parameter \\#2 \\$data of function fwrite expects string, resource given\\.$#"
+			count: 1
+			path: src/Services/Filesystem/WecFilesystem.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:\\$filesystem is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/WecFilesystem.php
+
+		-
+			message: "#^Method App\\\\Services\\\\Google\\\\GoogleCredentials\\:\\:getExpires\\(\\) should return int\\|null but returns string\\|null\\.$#"
+			count: 1
+			path: src/Services/Google/GoogleCredentials.php
+
+		-
+			message: "#^Call to method format\\(\\) on an unknown class App\\\\Services\\\\Google\\\\DateTime\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Instantiated class App\\\\Services\\\\Google\\\\DateTime not found\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Parameter \\#1 \\$message of method Psr\\\\Log\\\\LoggerInterface\\:\\:debug\\(\\) expects string\\|Stringable, bool given\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Google\\\\YouTubeVideoMetadataService\\:\\:\\$router is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Variable \\$string might not be defined\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Variable \\$stringParts might not be defined\\.$#"
+			count: 3
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Entity\\\\User\\:\\:getPlainPassword\\(\\)\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) has invalid return type App\\\\Services\\\\User\\\\Series\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) should return App\\\\Services\\\\User\\\\Series but return statement is missing\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$series$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\User\\\\UserService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Parameter \\#2 \\$content of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects resource, string given\\.$#"
+			count: 2
+			path: tests/Unit/Services/WecFilesystemTest.php
+
+		-
+			message: "#^Parameter \\#4 \\$length of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects null, int given\\.$#"
+			count: 2
+			path: tests/Unit/Services/WecFilesystemTest.php

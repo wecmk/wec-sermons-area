@@ -94,11 +94,19 @@
             "assets:install %PUBLIC_DIR%": "symfony-cmd",
             "importmap:install": "symfony-cmd"
         },
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup",
         "post-install-cmd": [
             "@auto-scripts"
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=512M",
+        "lint": [
+            "php bin/console lint:container --env=test",
+            "php bin/console lint:twig templates --env=test",
+            "php bin/console lint:yaml config --parse-tags --env=test"
         ]
     },
     "conflict": {
