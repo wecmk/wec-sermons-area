@@ -118,4 +118,47 @@ final class SermonsControllerTest extends DatabaseWebTestCase
         self::assertStringContainsString('Other Message', $content);
         self::assertStringNotContainsString('Better Covenant', $content);
     }
+
+    public function testListOfSeriesLoadsWithoutVisitingSpeakerSeries(): void
+    {
+        $user = $this->createUser('member1');
+        $this->createSeries('Acts');
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/listofseries');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Acts', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testAdminCanViewSermonsHomepageWithRelativeAdminLinks(): void
+    {
+        $admin = $this->createUser('admin1', 'secret123', ['ROLE_ADMIN']);
+        $this->createEvent(title: 'Admin Visible Sermon');
+
+        $this->client->loginUser($admin);
+        $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Admin Visible Sermon', $content);
+        self::assertStringContainsString('/admin?crudAction=new', $content);
+        self::assertStringNotContainsString('https://members.wecmk.org/admin', $content);
+    }
+
+    public function testInvalidPaginationAndSeriesUuidHandledGracefully(): void
+    {
+        $user = $this->createUser('member1');
+        $this->createEvent(title: 'Edge Case Sermon');
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', '/?page=-5');
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('GET', '/?page=abc');
+        self::assertResponseIsSuccessful();
+
+        $this->client->request('GET', '/series/not-a-valid-uuid');
+        self::assertResponseStatusCodeSame(404);
+    }
 }

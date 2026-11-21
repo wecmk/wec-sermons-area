@@ -98,4 +98,25 @@ final class ConsoleCommandsTest extends DatabaseWebTestCase
         $exitCode = $tester->execute([]);
         self::assertSame(Command::FAILURE, $exitCode);
     }
+
+    public function testUserCommandPromotesExistingUser(): void
+    {
+        $user = $this->createUser('regularuser', 'secret123', ['ROLE_USER']);
+
+        $application = new Application(self::$kernel);
+        $command = $application->find('app:user');
+        $tester = new CommandTester($command);
+
+        $tester->execute([
+            'user' => 'regularuser',
+            'action' => 'promote',
+            '--add-role' => 'ROLE_ADMIN',
+        ]);
+        $tester->assertCommandIsSuccessful();
+
+        $this->em->clear();
+        $reloaded = $this->em->getRepository(\App\Entity\User::class)->find($user->getId());
+        self::assertNotNull($reloaded);
+        self::assertContains('ROLE_ADMIN', $reloaded->getRoles());
+    }
 }

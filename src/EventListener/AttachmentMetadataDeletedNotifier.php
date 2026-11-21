@@ -25,9 +25,10 @@ class AttachmentMetadataDeletedNotifier
     {
     }
 
-    public function preRemove(AttachmentMetadata $attachmentMetadata, LifecycleEventArgs $args)
+    public function preRemove(AttachmentMetadata $attachmentMetadata, LifecycleEventArgs $args): void
     {
-        $this->logger->alert("Deleting " . $attachmentMetadata->getId()->toString());
-        $this->filesystem->remove($attachmentMetadata->getId()->toString());
+        $uuid = $attachmentMetadata->getUuid()->toString();
+        $this->logger->alert('Deleting ' . $uuid);
+        $this->filesystem->remove($uuid);
     }
 }

@@ -5,57 +5,51 @@ namespace App\Controller;
 use App\Entity\UploadedContent;
 use App\Services\Filesystem\FilesystemService;
 use Psr\Log\LoggerInterface;
+use Ramsey\Uuid\Exception\InvalidUuidStringException;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route(path: '/api', name: 'api_')]
 class ApiFilesResumableRestController extends AbstractController
 {
-    /**
-     *
-     * @param Request $request
-     * @param LoggerInterface $logger
-     * @param FilesystemService $filesystemService
-     * @param $id
-     * @return Response
-     */
     #[Route(path: '/attachment_metadatas/{id}/binary', name: 'attachment_binary_put', methods: ['PUT'])]
     public function resumableUploadContinue(
         Request $request,
         LoggerInterface $logger,
         FilesystemService $filesystemService,
-        $id
-    ): \Symfony\Component\HttpFoundation\Response {
-        $uuid = Uuid::fromString($id);
-        // Based on https://developers.google.com/drive/api/v3/manage-uploads
-        // input request
-        /*
-            PUT https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=xa298sd_sdlkj2 HTTP/1.1
-            Content-Length: 524288
-            Content-Type: image/jpeg
-            Content-Range: bytes 0-524287/2000000
+        string $id
+    ): Response {
+        try {
+            $uuid = Uuid::fromString($id);
+        } catch (InvalidUuidStringException) {
+            throw $this->createNotFoundException('Invalid attachment UUID.');
+        }
 
-            [BYTES 0-524287]
-        */
-        // Based on https://developers.google.com/drive/api/v3/manage-uploads
+        $contentRange = $request->headers->get('Content-Range');
+        if ($contentRange === null || $contentRange === '') {
+            return new Response('Missing Content-Range header.', Response::HTTP_BAD_REQUEST);
+        }
 
         $uploadedContent = new UploadedContent(
-            $request->headers->get('Content-Range'),
+            $contentRange,
             $request->getContent()
         );
-        $pointer = $filesystemService->appendContentToFile($uuid, $uploadedContent);
-        $fileMetadata = $filesystemService->getFileMetadata($uuid);
 
-        // once the upload is complete, return 200/201, along with any metadata associated with the resource
-        $response = null;
-        if ($pointer == intval($fileMetadata->getContentLength())) {
-            $hashIsValid =  $filesystemService->hashIsValid($uuid);
-            $logger->info("Is Hash Valid: " . $hashIsValid);
+        try {
+            $pointer = $filesystemService->appendContentToFile($uuid, $uploadedContent);
+            $fileMetadata = $filesystemService->getFileMetadata($uuid);
+        } catch (FileNotFoundException) {
+            throw $this->createNotFoundException('Attachment metadata not found.');
+        }
+
+        if ($pointer === (int) $fileMetadata->getContentLength()) {
+            $hashIsValid = $filesystemService->hashIsValid($uuid);
+            $logger->info('Is Hash Valid: ' . ($hashIsValid ? 'true' : 'false'));
             if ($hashIsValid) {
-                $status = 201;
                 $attachmentMetadata = $filesystemService->completeAndValidateUpload($uuid);
                 $body = [
                     'id' => $attachmentMetadata->getId(),
@@ -63,19 +57,22 @@ class ApiFilesResumableRestController extends AbstractController
                     'mimeType' => $attachmentMetadata->getMimeType(),
                     'contentLength' => $attachmentMetadata->getContentLength(),
                     'complete' => $attachmentMetadata->getComplete(),
-                    'hash' => $attachmentMetadata->getComplete()
+                    'hash' => $attachmentMetadata->getHash(),
                 ];
-                $response = $this->json($body, $status);
-            } else {
-                $response = new Response();
-                $response->setStatusCode(\Symfony\Component\HttpFoundation\Response::HTTP_BAD_REQUEST, "Hash does not match. Retry upload");
+
+                return $this->json($body, Response::HTTP_CREATED);
             }
-        } else {
+
             $response = new Response();
-            $response->setStatusCode(\Symfony\Component\HttpFoundation\Response::HTTP_PERMANENTLY_REDIRECT, "Resume Incomplete");
-            $rangeValue = "0-" . strval($pointer - 1);
-            $response->headers->set("Content-Range", $rangeValue);
+            $response->setStatusCode(Response::HTTP_BAD_REQUEST, 'Hash does not match. Retry upload');
+
+            return $response;
         }
+
+        $response = new Response();
+        $response->setStatusCode(Response::HTTP_PERMANENTLY_REDIRECT, 'Resume Incomplete');
+        $response->headers->set('Content-Range', '0-' . ($pointer - 1));
+
         return $response;
     }
 }

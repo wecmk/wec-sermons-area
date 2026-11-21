@@ -25,16 +25,13 @@ class AttachmentTypeService
      * @param string $name
      * @return array
      */
-    public function create($name, $type, $description, $canBePublic = true)
+    public function create(string $name, string $type, string $description, bool $canBePublic = true): AttachmentMetadataType
     {
-        $attachment = new AttachmentMetadataType();
-        $attachment->setName($name);
-        $attachment->setType($type);
-        $attachment->setDescription($description);
-        $attachment->setCanBePublic($canBePublic);
+        $attachment = new AttachmentMetadataType($type, $name, $description, $canBePublic);
 
         $this->em->persist($attachment);
         $this->em->flush();
+
         return $attachment;
     }
 

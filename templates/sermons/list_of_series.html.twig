@@ -84,7 +84,9 @@
                 <a href="{{ path('sermons_list_by_speaker', {'value': 'Roger March'}) }}">Roger March</a><br>
                 <a href="{{ path('sermons_list_by_speaker', {'value': 'Roy Moffatt'}) }}">Roy Moffatt</a><br>
                 <a href="{{ path('sermons_list_by_speaker', {'value': 'Derek Sparrow'}) }}">Derek Sparrow</a><br>
-                <a href="{{ path("sermons_list_by_series", { 'uuid': visitingSpeakerSeries.uuid }) }}">{{ visitingSpeakerSeries.Name }}</a>
+                {% if visitingSpeakerSeries is not null %}
+                    <a href="{{ path("sermons_list_by_series", { 'uuid': visitingSpeakerSeries.uuid }) }}">{{ visitingSpeakerSeries.Name }}</a>
+                {% endif %}
 
             </div>
         </div>

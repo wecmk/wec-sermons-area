@@ -2,61 +2,47 @@
 
 namespace App\Controller;
 
-use App\Entity\BibleBooks;
-use App\Entity\Event;
 use App\Entity\Series;
-use App\Repository\BibleBooksRepository;
-use App\Repository\EventRepository;
 use App\Repository\SeriesRepository;
 use App\Services\Books\BooksService;
 use App\Services\Event\EventSearchService;
+use Ramsey\Uuid\Exception\InvalidUuidStringException;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route(path: '/', name: 'sermons_')]
 class SermonsController extends AbstractController
 {
     private int $itemsPerPage = 16;
-    private $searchAllQuery = "*";
+    private string $searchAllQuery = '*';
 
-
-    public function __construct(private readonly BooksService $booksService, private readonly EventRepository $eventRepository, private readonly SeriesRepository $seriesRepository)
-    {
+    public function __construct(
+        private readonly BooksService $booksService,
+        private readonly SeriesRepository $seriesRepository
+    ) {
     }
 
-    /**
-     * @param Request $request
-     * @param EventSearchService $search
-     * @return Responsen
-     */
     #[Route(path: '/', name: 'home')]
     public function index(Request $request, EventSearchService $search): Response
     {
-        $page = $request->query->get('page', 1);
+        $page = max(1, (int) $request->query->get('page', 1));
         $limit = $this->itemsPerPage;
 
-        $searchQuery = trim($request->query->get("q", ""));
+        $searchQuery = trim((string) $request->query->get('q', ''));
+        $searchQuery = ($searchQuery === '') ? $this->searchAllQuery : $searchQuery;
 
-        // Fix search query so that empty matches everything
-        $searchQuery = ($searchQuery === "") ? $this->searchAllQuery : $searchQuery;
-
-        if ($searchQuery == $this->searchAllQuery) {
+        if ($searchQuery === $this->searchAllQuery) {
             $results = $search->findAllWithPagination($page, $limit);
-            $resultsCount = $search->searchMaxPagesItems();
+            $resultsCount = (int) $search->searchMaxPagesItems();
 
-            // Fix search display so that a match all (*) is written as an empty string
-            $searchQueryDisplay = ($searchQuery == "*") ? "" : $searchQuery;
+            $searchQueryDisplay = ($searchQuery === '*') ? '' : $searchQuery;
 
-            $totalPostsReturned = $results->getIterator()->count();
-            $totalPosts = $results->count();
-            $iterator = $results->getIterator();
-            $startPages = 0 < ($page - 10) ? $page - 10 : 1;
-            $maxPages = ceil($resultsCount / $limit);
+            $startPages = ($page - 10) > 0 ? $page - 10 : 1;
+            $maxPages = max(1, (int) ceil($resultsCount / $limit));
             $maxPagesToDisplay = $maxPages > $page + 10 ? $page + 10 : $maxPages;
-            $thisPage = $page;
 
             return $this->render('sermons/index.html.twig', [
                 'results' => $results,
@@ -65,72 +51,79 @@ class SermonsController extends AbstractController
                 'startPages' => $startPages,
                 'maxPages' => $maxPagesToDisplay,
                 'maxPagesToDisplay' => $maxPages,
-                'thisPage' => $thisPage,
-            ]);
-        } else {
-            $results = $search->search($searchQuery);
-            $searchQueryDisplay = ($searchQuery == "*") ? "" : $searchQuery;
-
-            return $this->render('sermons/index.html.twig', [
-                'results' => $results,
-                'searchQuery' => $searchQueryDisplay,
-                'showReset' => true,
+                'thisPage' => $page,
             ]);
         }
+
+        $results = $search->search($searchQuery);
+
+        return $this->render('sermons/index.html.twig', [
+            'results' => $results,
+            'searchQuery' => $searchQuery,
+            'showReset' => true,
+        ]);
     }
 
     #[Route(path: '/series/{uuid}', name: 'list_by_series')]
-    public function searchField(EventSearchService $search, SeriesRepository $seriesRepository, $uuid): \Symfony\Component\HttpFoundation\Response
+    public function searchField(EventSearchService $search, SeriesRepository $seriesRepository, string $uuid): Response
     {
-        if (!$uuid instanceof Uuid) {
-            $uuid = Uuid::fromString($uuid);
+        try {
+            $parsedUuid = Uuid::fromString($uuid);
+        } catch (InvalidUuidStringException) {
+            throw $this->createNotFoundException('Invalid series UUID.');
         }
+
+        $series = $seriesRepository->findOneBy(['uuid' => $parsedUuid]);
+        if ($series === null) {
+            throw $this->createNotFoundException('Series not found.');
+        }
+
         return $this->render('sermons/index.html.twig', [
-                    'results' => $search->searchBySeriesUuid($uuid),
-                    'series' => $seriesRepository->findOneBy(['uuid' => $uuid]),
-                    'searchQuery' => "",
+            'results' => $search->searchBySeriesUuid($parsedUuid),
+            'series' => $series,
+            'searchQuery' => '',
         ]);
     }
 
     #[Route(path: '/speaker/{value}', name: 'list_by_speaker')]
-    public function searchSpeaker(EventSearchService $search, $value): \Symfony\Component\HttpFoundation\Response
+    public function searchSpeaker(EventSearchService $search, string $value): Response
     {
         return $this->render('sermons/index.html.twig', [
-                    'results' => $search->searchBySpeaker($value),
-                    'searchQuery' => "",
+            'results' => $search->searchBySpeaker($value),
+            'searchQuery' => '',
         ]);
     }
 
     #[Route(path: '/listofseries', name: 'list_series')]
-    public function ListOfSeries(): \Symfony\Component\HttpFoundation\Response
+    public function ListOfSeries(): Response
     {
         $books = $this->booksService->asBibleNameArray();
         $allSeries = $this->seriesRepository->findAll();
         $seriesFromBibleBooks = [];
         $seriesOther = [];
         foreach ($allSeries as $series) {
-            if (in_array($series->getName(), $books)) {
+            if (in_array($series->getName(), $books, true)) {
                 $seriesFromBibleBooks[] = $series;
             } else {
                 $seriesOther[] = $series;
             }
         }
-        usort($seriesFromBibleBooks, fn (Series $a, Series $b) => $a->getName() <=> $b->getName());
-        usort($seriesOther, fn (Series $a, Series $b) => $a->getName() <=> $b->getName());
-        $visitingSpeakerSeries = $this->seriesRepository->findOneBy(['name' => "Visiting Speaker"]);
-        usort($allSeries, 'strcmp');
+        usort($seriesFromBibleBooks, fn (Series $a, Series $b) => (string) $a->getName() <=> (string) $b->getName());
+        usort($seriesOther, fn (Series $a, Series $b) => (string) $a->getName() <=> (string) $b->getName());
+        $visitingSpeakerSeries = $this->seriesRepository->findOneBy(['name' => 'Visiting Speaker'])
+            ?? $this->seriesRepository->findOneBy(['name' => 'Visiting Speakers']);
+
         return $this->render('sermons/list_of_series.html.twig', [
-                    'books' => $seriesFromBibleBooks,
-                    'seriesList' => $seriesOther,
-                    'visitingSpeakerSeries' => $visitingSpeakerSeries,
-                    'searchQuery' => "",
+            'books' => $seriesFromBibleBooks,
+            'seriesList' => $seriesOther,
+            'visitingSpeakerSeries' => $visitingSpeakerSeries,
+            'searchQuery' => '',
         ]);
     }
 
-    public function convert_smart_quotes($string)
+    public function convert_smart_quotes(string $string): string
     {
         $search = [chr(145), chr(146), chr(147), chr(148), chr(151)];
-
         $replace = ["'", "'", '"', '"', '-'];
 
         return str_replace($search, $replace, $string);

@@ -64,15 +64,20 @@ class UserService
         $this->em->persist($user);
         $this->em->flush();
 
-        # @todo #18 How do we validate a user was created?
+        return $user;
     }
 
-    public function promote($username, $role)
+    public function promote(string $username, string $role): void
     {
-        /** @var User $user */
         $user = $this->repository->findOneBy(['username' => $username]);
+        if ($user === null) {
+            throw new \InvalidArgumentException(sprintf('User "%s" not found.', $username));
+        }
+
         $roles = $user->getRoles();
-        $roles[] = $role;
+        if (!in_array($role, $roles, true)) {
+            $roles[] = $role;
+        }
         $user->setRoles($roles);
         $this->em->persist($user);
         $this->em->flush();

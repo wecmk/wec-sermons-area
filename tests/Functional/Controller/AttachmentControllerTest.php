@@ -56,4 +56,13 @@ final class AttachmentControllerTest extends DatabaseWebTestCase
         $this->client->request('GET', '/attachment/' . $incompleteAttachment->getUuid()->toString());
         self::assertResponseStatusCodeSame(403);
     }
+
+    public function testUnknownAttachmentUuidReturnsNotFound(): void
+    {
+        $user = $this->createUser('member1');
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', '/attachment/00000000-0000-4000-8000-000000000000');
+        self::assertResponseStatusCodeSame(404);
+    }
 }

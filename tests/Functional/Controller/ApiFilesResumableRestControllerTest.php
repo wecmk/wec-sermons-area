@@ -76,6 +76,9 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
             ' WEC!!'
         );
         self::assertResponseStatusCodeSame(201);
+        $responseBody = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($responseBody['complete']);
+        self::assertSame(hash('sha512', $fullPayload), $responseBody['hash']);
 
         $this->em->clear();
         $reloaded = $this->em->getRepository(AttachmentMetadata::class)->findOneBy(['uuid' => $attachment->getUuid()]);

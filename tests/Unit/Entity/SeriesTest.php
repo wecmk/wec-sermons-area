@@ -28,8 +28,8 @@ final class SeriesTest extends TestCase
             ->setStartDate(new \DateTime('2022-01-09'))
             ->setComplete(true);
 
-        self::assertSame('Colossians - Allan Huxtable  (2022)', $series->getPrettyName());
-        self::assertSame('Colossians - Allan Huxtable  (2022)', (string) $series);
+        self::assertSame('Colossians - Allan Huxtable (2022)', $series->getPrettyName());
+        self::assertSame('Colossians - Allan Huxtable (2022)', (string) $series);
     }
 
     public function testPrettyNameOmitsYearWhenIncomplete(): void

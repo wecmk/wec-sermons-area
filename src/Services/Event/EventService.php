@@ -24,12 +24,13 @@ class EventService
      * @param string $name
      * @return array
      */
-    public function findBy($name)
+    public function findBy(string $title): array
     {
-        if ($name == "") {
-            $name = "Uncategorised";
+        if ($title === '') {
+            $title = 'Uncategorised';
         }
-        return $this->repository->findBy(['Name' => $name]);
+
+        return $this->repository->findBy(['title' => $title]);
     }
 
     /**
@@ -41,15 +42,11 @@ class EventService
     {
         $this->em->persist($sermon);
         $this->em->flush();
+
         return $sermon;
     }
 
-    /**
-     * Find Event by ID
-     * @param type $id
-     * @return Event
-     */
-    public function getById($id): Event
+    public function getById(int $id): ?Event
     {
         return $this->repository->find($id);
     }

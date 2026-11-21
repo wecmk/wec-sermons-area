@@ -18,7 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class UserCommand extends Command
 {
-    public function __construct(private readonly UserService $userService, string $name = null)
+    public function __construct(private readonly UserService $userService, ?string $name = null)
     {
         parent::__construct($name);
     }
@@ -26,37 +26,38 @@ class UserCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('user', InputArgument::REQUIRED, "the username of the user to have an action applied")
-            ->addArgument('action', InputArgument::REQUIRED, 'The Action to be taken')
-            ->addOption('add-role', null, InputOption::VALUE_REQUIRED, 'The role to be added')
-        ;
+            ->addArgument('user', InputArgument::REQUIRED, 'The username of the user to have an action applied')
+            ->addArgument('action', InputArgument::REQUIRED, 'The action to be taken (e.g. promote)')
+            ->addOption('add-role', null, InputOption::VALUE_REQUIRED, 'The role to be added');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $user = $input->getArgument('user');
+        $username = (string) $input->getArgument('user');
+        $roleToAdd = $input->getOption('add-role');
 
-        if ($user) {
-            $io->note(sprintf('You passed an argument: %s', $user));
-            $user = $this->userService->findBy($user);
+        if ($roleToAdd === null || $roleToAdd === '') {
+            $io->error('Please provide a role via --add-role=ROLE_...');
+
+            return Command::INVALID;
         }
 
-        $action = $input->getArgument('action');
+        $matchingUsers = $this->userService->findBy($username);
+        if ($matchingUsers === []) {
+            $io->error(sprintf('User "%s" not found.', $username));
 
-        if ($action) {
-            $io->note(sprintf('You passed an argument: %s', $action));
+            return Command::FAILURE;
         }
 
         try {
-            $roleToAdd = $input->getOption("add-role");
-            $this->userService->promote($user, $roleToAdd);
-            $io->success("User " . $user . "promoted to " . $roleToAdd);
+            $this->userService->promote($username, (string) $roleToAdd);
+            $io->success(sprintf('User "%s" promoted to "%s".', $username, (string) $roleToAdd));
         } catch (InvalidArgumentException $e) {
-            $io->warning("invalid argument" . $e);
-        }
+            $io->warning('Invalid argument: ' . $e->getMessage());
 
-        $io->success('You have a new command! Now make it your own! Pass --help to see your options.');
+            return Command::FAILURE;
+        }
 
         return Command::SUCCESS;
     }

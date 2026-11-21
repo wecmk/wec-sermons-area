@@ -16,29 +16,9 @@ parameters:
 			path: src/Command/InitCommand.php
 
 		-
-			message: "#^Constructor of class App\\\\Command\\\\PullyoutubetitlesCommand has an unused parameter \\$security\\.$#"
-			count: 1
-			path: src/Command/PullyoutubetitlesCommand.php
-
-		-
-			message: "#^Variable \\$stringParts might not be defined\\.$#"
-			count: 2
-			path: src/Command/PullyoutubetitlesCommand.php
-
-		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$attachment$#"
-			count: 1
-			path: src/Controller/AttachmentController.php
-
-		-
 			message: "#^Call to an undefined method League\\\\OAuth2\\\\Client\\\\Provider\\\\ResourceOwnerInterface\\:\\:getName\\(\\)\\.$#"
 			count: 2
 			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^Parameter \\#1 \\$uuid of method App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:generateBinaryFileResponse\\(\\) expects Ramsey\\\\Uuid\\\\UuidInterface, int\\|null given\\.$#"
-			count: 1
-			path: src/Controller/PublicSermonsController.php
 
 		-
 			message: "#^Method Symfony\\\\Component\\\\Security\\\\Http\\\\LoginLink\\\\LoginLinkHandlerInterface\\:\\:createLoginLink\\(\\) invoked with 3 parameters, 1\\-2 required\\.$#"
@@ -46,37 +26,7 @@ parameters:
 			path: src/Controller/SecurityController.php
 
 		-
-			message: "#^Binary operation \"\\+\" between string and 10 results in an error\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^Binary operation \"\\-\" between string and 10 results in an error\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^Method App\\\\Controller\\\\SermonsController\\:\\:index\\(\\) has invalid return type App\\\\Controller\\\\Responsen\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^PHPDoc tag @return with type App\\\\Controller\\\\Responsen is not subtype of native type Symfony\\\\Component\\\\HttpFoundation\\\\Response\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^Parameter \\#2 \\$callback of function usort expects callable\\(App\\\\Entity\\\\Series, App\\\\Entity\\\\Series\\)\\: int, 'strcmp' given\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
 			message: "#^Parameter \\#2 \\$default of method Symfony\\\\Component\\\\HttpFoundation\\\\InputBag\\<string\\>\\:\\:get\\(\\) expects string\\|null, int given\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^Property App\\\\Controller\\\\SermonsController\\:\\:\\$eventRepository is never read, only written\\.$#"
 			count: 1
 			path: src/Controller/SermonsController.php
 
@@ -104,11 +54,6 @@ parameters:
 			message: "#^Variable \\$event in PHPDoc tag @var does not exist\\.$#"
 			count: 1
 			path: src/DataProvider/YouTubeLiveServicesProvider.php
-
-		-
-			message: "#^Cannot call method toString\\(\\) on int\\.$#"
-			count: 2
-			path: src/EventListener/AttachmentMetadataDeletedNotifier.php
 
 		-
 			message: "#^Property App\\\\EventListener\\\\AttachmentMetadataDeletedNotifier\\:\\:\\$id is unused\\.$#"
@@ -141,12 +86,7 @@ parameters:
 			path: src/Services/Attachment/AttachmentService.php
 
 		-
-			message: "#^Class App\\\\Entity\\\\AttachmentMetadataType constructor invoked with 0 parameters, 3\\-4 required\\.$#"
-			count: 1
-			path: src/Services/Attachment/AttachmentTypeService.php
-
-		-
-			message: "#^Method App\\\\Services\\\\Attachment\\\\AttachmentTypeService\\:\\:create\\(\\) should return array but returns App\\\\Entity\\\\AttachmentMetadataType\\.$#"
+			message: "#^PHPDoc tag @return with type array is incompatible with native type App\\\\Entity\\\\AttachmentMetadataType\\.$#"
 			count: 1
 			path: src/Services/Attachment/AttachmentTypeService.php
 
@@ -161,7 +101,7 @@ parameters:
 			path: src/Services/Event/DbEventSearchService.php
 
 		-
-			message: "#^Parameter \\$id of method App\\\\Services\\\\Event\\\\EventService\\:\\:getById\\(\\) has invalid type App\\\\Services\\\\Event\\\\type\\.$#"
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
 			count: 1
 			path: src/Services/Event/EventService.php
 
@@ -226,7 +166,7 @@ parameters:
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) should return App\\\\Services\\\\User\\\\Series but return statement is missing\\.$#"
+			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) should return App\\\\Services\\\\User\\\\Series but returns App\\\\Entity\\\\User\\.$#"
 			count: 1
 			path: src/Services/User/UserService.php
 
