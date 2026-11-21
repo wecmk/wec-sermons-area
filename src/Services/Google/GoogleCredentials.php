@@ -6,9 +6,9 @@ use App\Repository\VariablesRepository;
 
 class GoogleCredentials
 {
-    private string $accessTokenName = "GoogleCredentialsAccessToken";
-    private string $refreshTokenName = "GoogleCredentialsRefreshToken";
-    private string $expires = "GoogleCredentialsExpires";
+    private string $accessTokenName = 'GoogleCredentialsAccessToken';
+    private string $refreshTokenName = 'GoogleCredentialsRefreshToken';
+    private string $expires = 'GoogleCredentialsExpires';
 
     public function __construct(private readonly VariablesRepository $variablesRepository)
     {
@@ -19,7 +19,7 @@ class GoogleCredentials
         return $this->variablesRepository->findByName($this->accessTokenName)->getValue();
     }
 
-    public function setAccessToken(string $accessToken, $persistImmediately = true): void
+    public function setAccessToken(string $accessToken, bool $persistImmediately = true): void
     {
         $this->variablesRepository->setByName($this->accessTokenName, $accessToken, $persistImmediately);
     }
@@ -29,22 +29,36 @@ class GoogleCredentials
         return $this->variablesRepository->findByName($this->refreshTokenName)->getValue();
     }
 
-    public function setRefreshToken(string $refreshToken, $persistImmediately = true): void
+    public function hasRefreshToken(): bool
+    {
+        $refreshToken = $this->getRefreshToken();
+
+        return $refreshToken !== null && $refreshToken !== '';
+    }
+
+    public function setRefreshToken(string $refreshToken, bool $persistImmediately = true): void
     {
         $this->variablesRepository->setByName($this->refreshTokenName, $refreshToken, $persistImmediately);
     }
 
-    public function getExpires(): ?int
+    public function getExpires(): int
     {
-        return $this->variablesRepository->findByName($this->expires)->getValue(time() - 10);
+        $value = $this->variablesRepository->findByName($this->expires)->getValue();
+
+        return $value !== null && $value !== '' ? (int) $value : time() - 10;
     }
 
-    public function setExpires(int $expires, $persistImmediately = true): void
+    public function isExpired(int $bufferSeconds = 300): bool
     {
-        $this->variablesRepository->setByName($this->expires, $expires, $persistImmediately);
+        return ($this->getExpires() - $bufferSeconds) <= time();
     }
 
-    public function persist()
+    public function setExpires(int $expires, bool $persistImmediately = true): void
+    {
+        $this->variablesRepository->setByName($this->expires, (string) $expires, $persistImmediately);
+    }
+
+    public function persist(): void
     {
         $this->variablesRepository->flush();
     }

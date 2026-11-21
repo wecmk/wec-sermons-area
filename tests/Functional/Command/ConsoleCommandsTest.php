@@ -6,8 +6,12 @@ namespace App\Tests\Functional\Command;
 
 use App\Entity\BibleBooks;
 use App\Entity\Series;
+use App\Entity\Variables;
+use App\Repository\VariablesRepository;
+use App\Services\Google\GoogleCredentials;
 use App\Tests\Functional\DatabaseWebTestCase;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 final class ConsoleCommandsTest extends DatabaseWebTestCase
@@ -60,5 +64,38 @@ final class ConsoleCommandsTest extends DatabaseWebTestCase
         $bibleBooksFixtures->load($this->em);
 
         self::assertSame(66, $this->em->getRepository(BibleBooks::class)->count([]));
+    }
+
+    public function testVariablesRepositoryUpdatesExistingRowWithoutDuplicates(): void
+    {
+        /** @var VariablesRepository $repo */
+        $repo = $this->em->getRepository(Variables::class);
+
+        $repo->setByName('GoogleCredentialsRefreshToken', 'first-token');
+        $repo->setByName('GoogleCredentialsRefreshToken', 'second-token');
+
+        self::assertSame(1, $repo->count(['name' => 'GoogleCredentialsRefreshToken']));
+        self::assertSame('second-token', $repo->findByName('GoogleCredentialsRefreshToken')->getValue());
+    }
+
+    public function testRenewOAuth2CommandSkipsWhenTokenIsFreshAndFailsCleanlyWithoutRefreshToken(): void
+    {
+        /** @var GoogleCredentials $credentials */
+        $credentials = static::getContainer()->get(GoogleCredentials::class);
+        $credentials->setAccessToken('fresh-access-token');
+        $credentials->setExpires(time() + 3600);
+
+        $application = new Application(self::$kernel);
+        $command = $application->find('app:renewoauth2');
+        $tester = new CommandTester($command);
+
+        $tester->execute([]);
+        $tester->assertCommandIsSuccessful();
+        self::assertStringContainsString('still valid', $tester->getDisplay());
+
+        // Expire token with no refresh token stored
+        $credentials->setExpires(time() - 60);
+        $exitCode = $tester->execute([]);
+        self::assertSame(Command::FAILURE, $exitCode);
     }
 }

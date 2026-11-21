@@ -26,16 +26,6 @@ parameters:
 			path: src/Command/PullyoutubetitlesCommand.php
 
 		-
-			message: "#^Property App\\\\Command\\\\RenewOAuth2Command\\:\\:\\$clientRegistry is never read, only written\\.$#"
-			count: 1
-			path: src/Command/RenewOAuth2Command.php
-
-		-
-			message: "#^Property App\\\\Command\\\\RenewOAuth2Command\\:\\:\\$entityManager is never read, only written\\.$#"
-			count: 1
-			path: src/Command/RenewOAuth2Command.php
-
-		-
 			message: "#^PHPDoc tag @param references unknown parameter\\: \\$attachment$#"
 			count: 1
 			path: src/Controller/AttachmentController.php
@@ -43,36 +33,6 @@ parameters:
 		-
 			message: "#^Call to an undefined method League\\\\OAuth2\\\\Client\\\\Provider\\\\ResourceOwnerInterface\\:\\:getName\\(\\)\\.$#"
 			count: 2
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^Caught class App\\\\Controller\\\\MissingAuthorizationCodeException not found\\.$#"
-			count: 1
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^Method KnpU\\\\OAuth2ClientBundle\\\\Client\\\\OAuth2ClientInterface\\:\\:redirect\\(\\) invoked with 1 parameter, 2 required\\.$#"
-			count: 1
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$request$#"
-			count: 2
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$security$#"
-			count: 1
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^Throwing object of an unknown class App\\\\Controller\\\\MissingAuthorizationCodeException\\.$#"
-			count: 1
-			path: src/Controller/GoogleController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 1
 			path: src/Controller/GoogleController.php
 
 		-
@@ -251,38 +211,13 @@ parameters:
 			path: src/Services/Filesystem/WecFilesystem.php
 
 		-
-			message: "#^Method App\\\\Services\\\\Google\\\\GoogleCredentials\\:\\:getExpires\\(\\) should return int\\|null but returns string\\|null\\.$#"
-			count: 1
-			path: src/Services/Google/GoogleCredentials.php
-
-		-
-			message: "#^Call to method format\\(\\) on an unknown class App\\\\Services\\\\Google\\\\DateTime\\.$#"
-			count: 1
-			path: src/Services/Google/YouTubeVideoMetadataService.php
-
-		-
-			message: "#^Instantiated class App\\\\Services\\\\Google\\\\DateTime not found\\.$#"
-			count: 1
-			path: src/Services/Google/YouTubeVideoMetadataService.php
-
-		-
-			message: "#^Parameter \\#1 \\$message of method Psr\\\\Log\\\\LoggerInterface\\:\\:debug\\(\\) expects string\\|Stringable, bool given\\.$#"
+			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
 			count: 1
 			path: src/Services/Google/YouTubeVideoMetadataService.php
 
 		-
 			message: "#^Property App\\\\Services\\\\Google\\\\YouTubeVideoMetadataService\\:\\:\\$router is never read, only written\\.$#"
 			count: 1
-			path: src/Services/Google/YouTubeVideoMetadataService.php
-
-		-
-			message: "#^Variable \\$string might not be defined\\.$#"
-			count: 1
-			path: src/Services/Google/YouTubeVideoMetadataService.php
-
-		-
-			message: "#^Variable \\$stringParts might not be defined\\.$#"
-			count: 3
 			path: src/Services/Google/YouTubeVideoMetadataService.php
 
 		-
