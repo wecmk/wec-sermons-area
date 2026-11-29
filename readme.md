@@ -1,9 +1,5 @@
 # WEC Members
 
-[![DevOps By Rultor.com](http://www.rultor.com/b/samuelpearce/wec-members)](http://www.rultor.com/b/samuelpearce/wec-members)
-
-[![Build Status](https://travis-ci.com/samuelpearce/wec-members.svg?token=19LW8Y8PepjC4HymS1nt&branch=master)](https://travis-ci.com/samuelpearce/wec-members)
-
 WEC Members is a Symfony web project to host sermons.
 
 ## Requirements

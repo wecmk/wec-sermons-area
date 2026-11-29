@@ -1,0 +1,196 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Comparison operation \"\\>\\=\" between int\\<3, max\\> and 3 is always true\\.$#"
+			count: 1
+			path: src/Command/DatestampSeriesCommand.php
+
+		-
+			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$attachmentMetadataTypeFixtures\\.$#"
+			count: 1
+			path: src/Command/InitCommand.php
+
+		-
+			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$messageFixture\\.$#"
+			count: 1
+			path: src/Command/InitCommand.php
+
+		-
+			message: "#^Call to an undefined method League\\\\OAuth2\\\\Client\\\\Provider\\\\ResourceOwnerInterface\\:\\:getName\\(\\)\\.$#"
+			count: 2
+			path: src/Controller/GoogleController.php
+
+		-
+			message: "#^Method Symfony\\\\Component\\\\Security\\\\Http\\\\LoginLink\\\\LoginLinkHandlerInterface\\:\\:createLoginLink\\(\\) invoked with 3 parameters, 1\\-2 required\\.$#"
+			count: 1
+			path: src/Controller/SecurityController.php
+
+		-
+			message: "#^Parameter \\#2 \\$default of method Symfony\\\\Component\\\\HttpFoundation\\\\InputBag\\<string\\>\\:\\:get\\(\\) expects string\\|null, int given\\.$#"
+			count: 1
+			path: src/Controller/SermonsController.php
+
+		-
+			message: "#^Call to method findOneBy\\(\\) on an unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\.$#"
+			count: 3
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository \\(App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\) does not accept App\\\\Repository\\\\AttachmentMetadataTypeRepository\\.$#"
+			count: 1
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository has unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository as its type\\.$#"
+			count: 1
+			path: src/DataFixtures/MessageFixture.php
+
+		-
+			message: "#^PHPDoc tag @return with type array\\|null is not subtype of native type array\\.$#"
+			count: 1
+			path: src/DataProvider/YouTubeLiveServicesProvider.php
+
+		-
+			message: "#^Variable \\$event in PHPDoc tag @var does not exist\\.$#"
+			count: 1
+			path: src/DataProvider/YouTubeLiveServicesProvider.php
+
+		-
+			message: "#^Property App\\\\EventListener\\\\AttachmentMetadataDeletedNotifier\\:\\:\\$id is unused\\.$#"
+			count: 1
+			path: src/EventListener/AttachmentMetadataDeletedNotifier.php
+
+		-
+			message: "#^Call to an undefined method Doctrine\\\\Persistence\\\\ObjectManager\\:\\:createQueryBuilder\\(\\)\\.$#"
+			count: 1
+			path: src/EventListener/UpdateShortIdEventListener.php
+
+		-
+			message: "#^Method App\\\\Repository\\\\EventRepository\\:\\:findAllCount\\(\\) should return Doctrine\\\\ORM\\\\Tools\\\\Pagination\\\\Paginator but returns bool\\|float\\|int\\|string\\|null\\.$#"
+			count: 1
+			path: src/Repository/EventRepository.php
+
+		-
+			message: "#^PHPDoc tag @var has invalid value \\(\\$query Query\\)\\: Unexpected token \"\\$query\", expected type at offset 9$#"
+			count: 1
+			path: src/Repository/EventRepository.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$repository is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentService.php
+
+		-
+			message: "#^PHPDoc tag @return with type array is incompatible with native type App\\\\Entity\\\\AttachmentMetadataType\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentTypeService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentTypeService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Attachment/AttachmentTypeService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\DbEventSearchService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/DbEventSearchService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
+			count: 1
+			path: src/Services/Event/EventService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\EventService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/EventService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Event\\\\PublicSermonsService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Event/PublicSermonsService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$id$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$fileRootPath is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$paramRootPath is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$repository is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/FilesystemService.php
+
+		-
+			message: "#^Parameter \\#2 \\$data of function fwrite expects string, resource given\\.$#"
+			count: 1
+			path: src/Services/Filesystem/WecFilesystem.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:\\$filesystem is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Filesystem/WecFilesystem.php
+
+		-
+			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\Google\\\\YouTubeVideoMetadataService\\:\\:\\$router is never read, only written\\.$#"
+			count: 1
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) has invalid return type App\\\\Services\\\\User\\\\Series\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) should return App\\\\Services\\\\User\\\\Series but returns App\\\\Entity\\\\User\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^PHPDoc tag @param references unknown parameter\\: \\$series$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Property App\\\\Services\\\\User\\\\UserService\\:\\:\\$logger is never read, only written\\.$#"
+			count: 1
+			path: src/Services/User/UserService.php
+
+		-
+			message: "#^Parameter \\#2 \\$content of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects resource, string given\\.$#"
+			count: 2
+			path: tests/Unit/Services/WecFilesystemTest.php
+
+		-
+			message: "#^Parameter \\#4 \\$length of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects null, int given\\.$#"
+			count: 2
+			path: tests/Unit/Services/WecFilesystemTest.php

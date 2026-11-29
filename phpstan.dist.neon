@@ -1,0 +1,18 @@
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - src
+        - tests
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    scanDirectories:
+        - var/cache/test/Symfony/Config
+    ignoreErrors:
+        -
+            # UsersFixture.php is gitignored (local-only seed data) and optional in InitCommand
+            message: '#Parameter \$usersFixture of method App\\Command\\InitCommand::__construct\(\) has invalid type App\\DataFixtures\\UsersFixture\.#'
+            path: src/Command/InitCommand.php
+            reportUnmatched: false

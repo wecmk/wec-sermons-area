@@ -12,185 +12,223 @@ use Symfony\Component\Routing\RouterInterface;
 
 class YouTubeVideoMetadataService
 {
-    public $_redirectURI;
+    public ?string $_redirectURI = null;
     private ?Google_Service_YouTube $google_Service_YouTube = null;
     private readonly Google_Client $client;
 
-    public function __construct(private readonly LoggerInterface $logger, private readonly RouterInterface $router, private readonly GoogleCredentials $googleCredentials, private readonly string $OAUTH_GOOGLE_CLIENT_ID, private readonly string $OAUTH_GOOGLE_CLIENT_SECRET)
-    {
-        $config = [
-            "client_id" => $this->OAUTH_GOOGLE_CLIENT_ID,
-            "client_secret" => $this->OAUTH_GOOGLE_CLIENT_SECRET,
-            "access_type" => "offline",
-            "api_format_v2" => true,
-        ];
-        $this->client = new Google_Client($config);
+    public function __construct(
+        private readonly LoggerInterface $logger,
+        private readonly RouterInterface $router,
+        private readonly GoogleCredentials $googleCredentials,
+        private readonly string $OAUTH_GOOGLE_CLIENT_ID,
+        private readonly string $OAUTH_GOOGLE_CLIENT_SECRET,
+        ?Google_Client $client = null
+    ) {
+        if ($client !== null) {
+            $this->client = $client;
+        } else {
+            $config = [
+                'client_id' => $this->OAUTH_GOOGLE_CLIENT_ID,
+                'client_secret' => $this->OAUTH_GOOGLE_CLIENT_SECRET,
+                'access_type' => 'offline',
+                'api_format_v2' => true,
+            ];
+            $this->client = new Google_Client($config);
+            $this->client->setLogger($this->logger);
+        }
     }
 
-    public function googleServiceYouTube()
+    /**
+     * Ensures a valid OAuth2 access token is available, refreshing silently via the stored refresh token if needed.
+     *
+     * @return bool true if a valid access token is ready; false if interactive re-authentication is required
+     */
+    public function refreshAccessTokenIfNeeded(int $bufferSeconds = 300): bool
     {
-        if ($this->google_Service_YouTube != null) {
+        $accessToken = $this->googleCredentials->getAccessToken();
+        if ($accessToken !== null && $accessToken !== '' && !$this->googleCredentials->isExpired($bufferSeconds)) {
+            return true;
+        }
+
+        if (!$this->googleCredentials->hasRefreshToken()) {
+            $this->logger->warning('Google OAuth2 access token expired and no refresh token is stored.');
+
+            return false;
+        }
+
+        $refreshToken = (string) $this->googleCredentials->getRefreshToken();
+        $this->logger->info('Refreshing Google OAuth2 access token using stored refresh token.');
+
+        $tokenResponse = $this->client->fetchAccessTokenWithRefreshToken($refreshToken);
+
+        if (!is_array($tokenResponse) || isset($tokenResponse['error']) || empty($tokenResponse['access_token'])) {
+            $errorDetail = is_array($tokenResponse)
+                ? (string) ($tokenResponse['error_description'] ?? $tokenResponse['error'] ?? 'Unknown OAuth2 refresh error')
+                : 'Invalid OAuth2 refresh response';
+            $this->logger->error('Failed to refresh Google OAuth2 token: ' . $errorDetail);
+
+            return false;
+        }
+
+        $expiresIn = (int) ($tokenResponse['expires_in'] ?? 3600);
+        $expiresAt = time() + $expiresIn;
+
+        $this->googleCredentials->setAccessToken((string) $tokenResponse['access_token'], false);
+        if (!empty($tokenResponse['refresh_token'])) {
+            $this->googleCredentials->setRefreshToken((string) $tokenResponse['refresh_token'], false);
+        }
+        $this->googleCredentials->setExpires($expiresAt, false);
+        $this->googleCredentials->persist();
+
+        return true;
+    }
+
+    public function googleServiceYouTube(): Google_Service_YouTube
+    {
+        if ($this->google_Service_YouTube !== null && !$this->googleCredentials->isExpired(60)) {
             return $this->google_Service_YouTube;
         }
-        $accessKeys = [];
-        $this->logger->debug("Loaded key");
-        $accessKeys['expires_in'] = time() - $this->googleCredentials->getExpires();
-        $accessKeys['access_token'] = $this->googleCredentials->getAccessToken();
-        if ($this->googleCredentials->getRefreshToken() != null) {
+
+        $this->refreshAccessTokenIfNeeded(60);
+
+        $now = time();
+        $expiresIn = max(0, $this->googleCredentials->getExpires() - $now);
+        $accessKeys = [
+            'access_token' => (string) $this->googleCredentials->getAccessToken(),
+            'expires_in' => $expiresIn,
+            'created' => $now,
+        ];
+        if ($this->googleCredentials->hasRefreshToken()) {
             $accessKeys['refresh_token'] = $this->googleCredentials->getRefreshToken();
         }
 
         $this->client->setAccessToken($accessKeys);
-
-        $this->client->setRedirectUri($this->_redirectURI);
-        $this->client->setAccessType('offline');
-        $this->client->setApprovalPrompt('force');
-
-        if ($this->client->isAccessTokenExpired()) {  // if token expired
-            // refresh the token
-            $this->logger->warning("OAuth2.0 token expired");
-
-            $obj = $this->client->fetchAccessTokenWithRefreshToken($this->client->getRefreshToken());
-
-            $expires = time() + intval($obj['expires_in']);
-            $this->googleCredentials->setAccessToken($obj['access_token'], true);
-            if ($obj['access_token'] != null) {
-                $this->googleCredentials->setRefreshToken($obj['refresh_token'], true);
-            }
-            $this->googleCredentials->setExpires($expires, true);
-            $this->googleCredentials->persist();
+        if ($this->_redirectURI !== null) {
+            $this->client->setRedirectUri($this->_redirectURI);
         }
+        $this->client->setAccessType('offline');
+
         return $this->google_Service_YouTube = new Google_Service_YouTube($this->client);
+    }
+
+    public function extractVideoId(?string $youTubeLink): ?string
+    {
+        if ($youTubeLink === null || trim($youTubeLink) === '') {
+            return null;
+        }
+
+        $link = trim($youTubeLink);
+
+        if (str_contains($link, '/live/')) {
+            $parts = explode('/live/', $link, 2);
+            $id = explode('?', $parts[1], 2)[0];
+            $id = trim($id, '/');
+
+            return $id !== '' ? $id : null;
+        }
+
+        if (str_contains($link, 'youtube.com')) {
+            $query = parse_url($link, PHP_URL_QUERY);
+            if (is_string($query)) {
+                parse_str($query, $params);
+                if (!empty($params['v']) && is_string($params['v'])) {
+                    return $params['v'];
+                }
+            }
+
+            return null;
+        }
+
+        if (str_contains($link, 'youtu.be')) {
+            $path = parse_url($link, PHP_URL_PATH);
+            if (is_string($path)) {
+                $id = trim($path, '/');
+
+                return $id !== '' ? $id : null;
+            }
+        }
+
+        return null;
     }
 
     public function updateVideo(Event $event)
     {
-        $youtube = $this->googleServiceYouTube();
-
-        if (str_contains((string) $event->getYouTubeLink(), "/live/")) {
-            $this->logger->debug("Live link detected: " . $event->getYouTubeLink());
-            $string = $event->getYouTubeLink();
-            $string = str_replace("https", "http", $string);
-            $string = str_replace("http", "", $string);
-            $string = str_replace("://youtube.com/live/", "", $string);
-            if (str_contains($string, "?")) {
-                $stringParts = explode("?", $string);
-                $string = $stringParts[0];
-            }
-            $this->logger->debug("Live link detected: " . $string);
-        } else {
-            if (str_contains((string)$event->getYouTubeLink(), "youtube.com")) {
-                $stringParts = explode("=", (string)$event->getYouTubeLink());
-                $string = $stringParts[1];
-                if (count($stringParts) != 2) {
-                    return null;
-                }
-            }
-
-            if (str_contains((string)$event->getYouTubeLink(), "youtu.be")) {
-                $string = str_replace("//", "", $event->getYouTubeLink());
-                $stringParts = explode("/", $string);
-                if (count($stringParts) != 2) {
-                    return null;
-                }
-                $string = $stringParts[1];
-            }
+        $videoId = $this->extractVideoId($event->getYouTubeLink());
+        if ($videoId === null) {
+            return null;
         }
 
-        $this->logger->debug($event->getYouTubeLink());
-        $this->logger->debug(print_r($stringParts, true));
-        // Call the API's videos.list method to retrieve the video resource.
+        $youtube = $this->googleServiceYouTube();
+
+        $this->logger->debug('Updating YouTube video: ' . $videoId);
+
         $listResponse = $youtube->videos->listVideos(
-            "snippet,status",
-            ['id' => $string]
+            'snippet,status',
+            ['id' => $videoId]
         );
-        $this->logger->debug("Searched for videos. Count of videos: " . $listResponse->count());
+        $this->logger->debug('Searched for videos. Count of videos: ' . $listResponse->count());
 
         $video = null;
 
-        // If $listResponse is empty, the specified video was not found.
-        if (empty($listResponse)) {
-            $htmlBody = sprintf('<h3>Can\'t find a video with video id: %s</h3>', $stringParts[1]);
-        } else {
-            /* @var Google_Service_YouTube_Video $video */;
-            if ($listResponse->count() > 0) {
-                // Format Title
-                $video = $listResponse->getItems()[0];
-                $videoTitle = "";
-                $videoTitle = $event->getTitle() == "" ? $event->getDate()->format("l d F Y") : $event->getTitle();
-                $videoApm = "";
-                $searchText = (date('D') === 'Sun') ? "Today" : "Next Sunday";
-                $searchDate = date('U', strtotime($searchText));
-                $isTodayOrNextSunday = $searchDate <= $event->getDate()->format("U");
-                $this->logger->debug($searchDate . " <= " . $event->getDate()->format("U") . " | " . $searchDate <= $event->getDate()->format("U"));
-                if ($isTodayOrNextSunday) {
-                    if ($event->getApm() == "AM") {
-                        $videoApm = " - 10:30 AM service";
-                    } elseif ($event->getApm() == "PM") {
-                        $videoApm = " - 6:30 PM service";
-                    } else {
-                        $videoApm = "";
-                    }
-                } elseif ($event->getReading() != "") {
-                    $videoApm = " | " . $event->getReading();
-                }
-                $videoSpeaker = ($event->getSpeaker() == "") ? "" : $event->getSpeaker();
-                // End FORMAT title
+        if ($listResponse->count() > 0) {
+            $video = $listResponse->getItems()[0];
+            $videoTitle = $event->getTitle() === '' ? $event->getDate()->format('l d F Y') : $event->getTitle();
+            $videoApm = '';
+            $searchText = (date('D') === 'Sun') ? 'Today' : 'Next Sunday';
+            $searchDate = (int) strtotime($searchText);
+            $isTodayOrNextSunday = $searchDate <= (int) $event->getDate()->format('U');
 
-                $video->getSnippet()->setTitle($videoTitle . "" . $videoApm . " | " . $videoSpeaker);
-                if ($event->getDate()->format("U") > date('U', strtotime("10 April 2021"))) {
-                    if (!$isTodayOrNextSunday) {
-                        // Videos once we started singing (23rd May 2021) to be unlisted)
-                        if ($event->getDate()->getTimestamp() > 1621724400) {
-                            $video->getStatus()->setPrivacyStatus("unlisted");
-                        } else {
-                            $video->getStatus()->setPrivacyStatus("public");
-                        }
-                    }
-                    $youtube->videos->update("snippet,status", $video);
+            if ($isTodayOrNextSunday) {
+                if ($event->getApm() === 'AM') {
+                    $videoApm = ' - 10:30 AM service';
+                } elseif ($event->getApm() === 'PM') {
+                    $videoApm = ' - 6:30 PM service';
                 }
-            } else {
-                $this->logger->debug("No videos loaded");
+            } elseif ($event->getReading() !== '') {
+                $videoApm = ' | ' . $event->getReading();
             }
+
+            $videoSpeaker = $event->getSpeaker() ?? '';
+
+            $video->getSnippet()->setTitle($videoTitle . $videoApm . ' | ' . $videoSpeaker);
+            if ((int) $event->getDate()->format('U') > (int) strtotime('10 April 2021')) {
+                if (!$isTodayOrNextSunday) {
+                    // Videos once we started singing (23rd May 2021) to be unlisted
+                    if ($event->getDate()->getTimestamp() > 1621724400) {
+                        $video->getStatus()->setPrivacyStatus('unlisted');
+                    } else {
+                        $video->getStatus()->setPrivacyStatus('public');
+                    }
+                }
+                $youtube->videos->update('snippet,status', $video);
+            }
+        } else {
+            $this->logger->debug('No videos loaded for id: ' . $videoId);
         }
+
         return $video;
     }
 
-    public function createLiveBroadcast(Event $event)
+    public function createLiveBroadcast(Event $event): ?string
     {
+        $videoId = $this->extractVideoId($event->getYouTubeLink());
+        if ($videoId === null) {
+            return null;
+        }
+
         $youtube = $this->googleServiceYouTube();
 
-        if (str_contains((string) $event->getYouTubeLink(), "youtube.com")) {
-            $stringParts = explode("=", (string) $event->getYouTubeLink());
-            if (count($stringParts) != 2) {
-                return null;
-            }
-        }
-
-        if (str_contains((string) $event->getYouTubeLink(), "youtu.be")) {
-            $string = str_replace("//", "", $event->getYouTubeLink());
-            $stringParts = explode("/", $string);
-            if (count($stringParts) != 2) {
-                return null;
-            }
-        }
-
-        // Call the API's videos.list method to retrieve the video resource.
         $listResponse = $youtube->videos->listVideos(
-            "snippet,status",
-            ['id' => $stringParts[1]]
+            'snippet,status',
+            ['id' => $videoId]
         );
-        $this->logger->debug("Searched for videos. Count of videos: " . $listResponse->count());
-
-        $video = null;
-
+        $this->logger->debug('Searched for videos. Count of videos: ' . $listResponse->count());
 
         $liveBroadcast = new LiveBroadcast();
         $liveBroadcastSnippet = new YouTube\LiveBroadcastSnippet();
-        $liveBroadcastSnippet->setTitle("TestLiveBroadcast");
-        $startDateTime = new DateTime('2021-10-03 23:21:46');
+        $startDateTime = new \DateTime('2021-10-03 23:21:46');
         $liveBroadcastSnippet->setScheduledStartTime($startDateTime->format(\DateTimeInterface::ATOM));
-        $liveBroadcastSnippet->setTitle($event->getDate()->format('l j M Y ') . " | ");
+        $liveBroadcastSnippet->setTitle($event->getDate()->format('l j M Y ') . ' | ');
         $liveBroadcast->setSnippet($liveBroadcastSnippet);
 
         $contentDetails = new YouTube\LiveBroadcastContentDetails();
@@ -200,10 +238,11 @@ class YouTubeVideoMetadataService
         $liveBroadcast->setContentDetails($contentDetails);
 
         $status = new YouTube\LiveBroadcastStatus();
-        $status->setPrivacyStatus("Unlisted");
+        $status->setPrivacyStatus('unlisted');
         $liveBroadcast->setStatus($status);
 
         $result = $youtube->liveBroadcasts->insert('snippet,contentDetails,status', $liveBroadcast);
+
         return $result->getId();
     }
 }

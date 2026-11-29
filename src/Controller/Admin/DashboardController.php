@@ -8,10 +8,11 @@ use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
-use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted('ROLE_ADMIN')]
 class DashboardController extends AbstractDashboardController
 {
     #[Route('/admin', name: 'some_route_name')]
@@ -55,7 +56,7 @@ class DashboardController extends AbstractDashboardController
             MenuItem::linkToExitImpersonation('Stop impersonation', 'fa fa-exit')->setPermission('ROLE_ALLOWED_TO_SWITCH')->setPermission('CAN_SWITCH_USER'),
 
             MenuItem::section('Quick Links'),
-            MenuItem::linkToUrl('Sermons list', 'fa  fa-user', "https://members.wecmk.org/sermons/"),
+            MenuItem::linkToRoute('Sermons list', 'fa fa-list', 'sermons_home'),
             MenuItem::linkToLogout('Logout', 'fa fa-exit'),
         ];
     }

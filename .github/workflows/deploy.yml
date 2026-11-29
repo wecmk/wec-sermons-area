@@ -1,0 +1,103 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Run CI checks before deploy
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Build artifact and deploy to VPS
+    needs: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: ctype, curl, gd, iconv, intl, mbstring, pdo_mysql, sodium, xml, zip
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-prod-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-prod-
+
+      - name: Install production Composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --no-scripts
+
+      - name: Install bundle/importmap assets and compile AssetMapper
+        env:
+          APP_ENV: prod
+          APP_DEBUG: '0'
+        run: |
+          php bin/console assets:install public --env=prod --no-debug
+          php bin/console importmap:install --env=prod --no-debug
+          php bin/console asset-map:compile --env=prod --no-debug
+
+      - name: Configure SSH for members deploy user
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Upload release artifact via rsync
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" \
+            "umask 0027 && mkdir -p /data/web/members.wecmk.org/releases/${RELEASE_SHA}"
+
+          rsync -az --delete \
+            --chmod=Du=rwx,Dg=rx,Do=,Fu=rw,Fg=r,Fo= \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.idea/' \
+            --exclude='tests/' \
+            --exclude='scripts/' \
+            --exclude='node_modules/' \
+            --exclude='var/cache/*' \
+            --exclude='var/log/*' \
+            --exclude='.env.local' \
+            --exclude='.env.*.local' \
+            --exclude='config/secrets/prod/prod.decrypt.private.php' \
+            --exclude='phpstan*.neon' \
+            --exclude='phpunit.xml*' \
+            --exclude='rector.php' \
+            -e "ssh -i ~/.ssh/deploy_key -p ${VPS_PORT}" \
+            ./ "${VPS_USER}@${VPS_HOST}:/data/web/members.wecmk.org/releases/${RELEASE_SHA}/"
+
+      - name: Run migrations, warm cache, and atomically switch release
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" \
+            "bash /data/web/members.wecmk.org/releases/${RELEASE_SHA}/server-setup/deploy-release.sh '${RELEASE_SHA}'"

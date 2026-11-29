@@ -51,48 +51,10 @@
     {{ parent() }}
 {% endblock %}
 
-{% set currentPath = path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) %}
+{% set currentRoute = app.request.attributes.get('_route') %}
+{% set currentPath = currentRoute ? path(currentRoute, app.request.attributes.get('_route_params', {})) : app.request.pathInfo %}
 
 {% block headjavascript %}
-    <!-- LOAD JAVASCRIPT FILES in footer.jsp so page appears faster-->
-
-    {% if not app.debug %}
-        <script>
-            // Opt-out function
-            function gaOptout() {
-                document.cookie = disableStr + '=true; expires=Thu, 31 Dec 2099 23:59:59 UTC; path=/';
-                window[disableStr] = true;
-            }
-
-            // Set to the same value as the web property used on the site
-            var gaProperty = 'UA-11498080-3';
-
-            // Disable tracking if the opt-out cookie exists.
-            var disableStr = 'ga-disable-' + gaProperty;
-            if (document.cookie.indexOf(disableStr + '=true') > -1) {
-                window[disableStr] = true;
-            }
-            // Now load GA. Tracking beacon will not be sent if user has opted out
-            (function (i, s, o, g, r, a, m) {
-                i['GoogleAnalyticsObject'] = r;
-                i[r] = i[r] || function () {
-                    (i[r].q = i[r].q || []).push(arguments)
-                }, i[r].l = 1 * new Date();
-                a = s.createElement(o),
-                        m = s.getElementsByTagName(o)[0];
-                a.async = 1;
-                a.src = g;
-                m.parentNode.insertBefore(a, m)
-            })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
-
-            ga('create', 'UA-11498080-3', {'siteSpeedSampleRate': 100});
-            ga('send', 'pageview');
-
-        </script>
-    {% else %}
-        <!-- Google Analytics tracking disabled. Determined development environment. If it is not, please set app.debug to false -->
-        <!-- Note: This is separate to the develop config setting -->
-    {% endif %}
     {{ parent() }}
 {% endblock %}
 

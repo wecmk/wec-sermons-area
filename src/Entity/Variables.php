@@ -12,17 +12,17 @@ class Variables
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
-    private int $id;
+    private ?int $id = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private string $name;
+    private ?string $name = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
-    private ?string $value;
+    private ?string $value = null;
 
-    public function __construct($name = null)
+    public function __construct(?string $name = null)
     {
-        if ($name != null) {
+        if ($name !== null) {
             $this->name = $name;
         }
         $this->value = null;
@@ -45,7 +45,7 @@ class Variables
         return $this;
     }
 
-    public function getValue($default = null): ?string
+    public function getValue(?string $default = null): ?string
     {
         return $this->value ?? $default;
     }

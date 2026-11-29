@@ -110,16 +110,17 @@ class EventRepository extends ServiceEntityRepository
      * @param $dateString a date string in \DateTime format such as 'last sunday' or 'next sunday'. Time component is ignored
      * @return int|mixed|string
      */
-    public function servicesByDate($dateString)
+    public function servicesByDate(string $dateString)
     {
         $date = new \DateTime();
         $date->modify($dateString);
+        $date->setTime(0, 0, 0);
 
         return $this->createQueryBuilder('event')
             ->leftJoin('event.series', 'series')
-            ->Where('event.date = :date')
+            ->where('event.date = :date')
             ->setParameter('date', $date)
-            ->OrderBy('event.date', 'ASC')
+            ->orderBy('event.date', 'ASC')
             ->addOrderBy('event.apm', 'ASC')
             ->getQuery()
             ->execute();
@@ -132,7 +133,7 @@ class EventRepository extends ServiceEntityRepository
             ->where('series.isPublic = :isPublic')
             ->orWhere('event.isPublic = :isPublic')
             ->setParameter('isPublic', true)
-            ->orderBy('series.Name', 'ASC')
+            ->orderBy('series.name', 'ASC')
             ->addOrderBy('event.date', 'DESC')
             ->addOrderBy('event.apm', 'DESC')
             ->getQuery()

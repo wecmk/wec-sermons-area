@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  tests:
+    name: PHPUnit, PHPStan & Symfony Lints
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: wec_members_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/wec_members_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: ctype, curl, gd, iconv, intl, mbstring, pdo_mysql, sodium, xml, zip
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --no-check-publish
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Install bundle and importmap assets
+        run: |
+          php bin/console assets:install public --env=test
+          php bin/console importmap:install --env=test
+
+      - name: Warm up test cache
+        run: php bin/console cache:warmup --env=test
+
+      - name: Lint Symfony container, Twig templates, and YAML config
+        run: |
+          php bin/console lint:container --env=test
+          php bin/console lint:twig templates --env=test
+          php bin/console lint:yaml config --parse-tags --env=test
+
+      - name: Run PHPStan
+        run: php vendor/bin/phpstan analyse --memory-limit=512M
+
+      - name: Run PHPUnit test suite
+        run: php vendor/bin/phpunit

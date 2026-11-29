@@ -2,13 +2,11 @@
 
 namespace App\Services\Event;
 
+use App\Entity\Event;
 use App\Entity\Series;
-use App\Entity\Speaker;
 use App\Repository\EventRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use FOS\ElasticaBundle\Finder\TransformedFinder;
-use App\Entity\Event;
 
 /*
  * @author Samuel Pearce <samuel.pearce@open.ac.uk>
@@ -16,9 +14,6 @@ use App\Entity\Event;
 
 class DbEventSearchService implements EventSearchService
 {
-    /* @var $index TransformedFinder */
-    private $index;
-
     private readonly EventRepository $repository;
 
     public function __construct(private readonly LoggerInterface $logger, private readonly EntityManagerInterface $em)

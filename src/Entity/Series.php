@@ -196,8 +196,9 @@ class Series implements TimestampableInterface, SoftDeletableInterface, \Stringa
 
     public function getPrettyName(): string
     {
-        $author = ($this->getAuthor() != null) ? " - " . $this->getAuthor() . " " : "";
-        $date = ($this->getStartDate() != null && $this->getComplete()) ? " (" . $this->getStartDate()->format("Y") . ")" : "";
+        $author = ($this->getAuthor() !== null && $this->getAuthor() !== '') ? ' - ' . $this->getAuthor() : '';
+        $date = ($this->getStartDate() !== null && $this->getComplete()) ? ' (' . $this->getStartDate()->format('Y') . ')' : '';
+
         return trim($this->getName() . $author . $date);
     }
 

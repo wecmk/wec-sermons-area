@@ -24,8 +24,8 @@ class PublicSermonsService
      * Returns all public sermons
      * @return array
      */
-    public function all()
+    public function all(): array
     {
-        return $this->repository->findBy(['IsPublic' => true]);
+        return $this->repository->findBy(['isPublic' => true]);
     }
 }
