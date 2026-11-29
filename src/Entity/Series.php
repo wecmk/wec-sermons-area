@@ -12,8 +12,8 @@ use App\Entity\Traits\TimestampableTrait;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use App\Repository\SeriesRepository;
-use Symfony\Component\Serializer\Annotation\Groups;
-use Symfony\Component\Serializer\Annotation\SerializedName;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
  * @ApiResource(attributes={"denormalization_context"={"api_allow_update":true}})
