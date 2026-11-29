@@ -52,6 +52,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
 
+      - name: Install bundle and importmap assets
+        run: |
+          php bin/console assets:install public --env=test
+          php bin/console importmap:install --env=test
+
       - name: Warm up test cache
         run: php bin/console cache:warmup --env=test
 
