@@ -18,7 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class DatestampSeriesCommand extends Command
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager, private readonly SeriesRepository $seriesRepository, private readonly EventRepository $eventRepository, String $name = null)
+    public function __construct(private readonly EntityManagerInterface $entityManager, private readonly SeriesRepository $seriesRepository, private readonly EventRepository $eventRepository, ?string $name = null)
     {
         parent::__construct($name);
     }

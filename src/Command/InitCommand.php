@@ -21,7 +21,7 @@ class InitCommand extends Command
 {
     private array $fixtures = [];
 
-    public function __construct(private readonly EntityManagerInterface $entityManager, AttachmentMetadataTypeFixtures $attachmentMetadataTypeFixtures, BibleBooksFixtures $bibleBooksFixtures, SeriesFixture $seriesFixture, MessageFixture $messageFixture, UsersFixture $usersFixture = null, string $name = null)
+    public function __construct(private readonly EntityManagerInterface $entityManager, AttachmentMetadataTypeFixtures $attachmentMetadataTypeFixtures, BibleBooksFixtures $bibleBooksFixtures, SeriesFixture $seriesFixture, MessageFixture $messageFixture, ?UsersFixture $usersFixture = null, ?string $name = null)
     {
         parent::__construct($name);
         $this->fixtures = [

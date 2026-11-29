@@ -73,7 +73,7 @@ class Series implements TimestampableInterface, SoftDeletableInterface, \Stringa
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 50, nullable: true)]
     private ?string $Author = null;
 
-    public function __construct(UuidInterface $uuid = null, string $name = null)
+    public function __construct(?UuidInterface $uuid = null, ?string $name = null)
     {
         $this->uuid = $uuid ?: Uuid::uuid4();
         $this->setCreatedAt(new \DateTime());

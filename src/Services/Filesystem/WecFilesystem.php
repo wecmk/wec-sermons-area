@@ -227,7 +227,7 @@ class WecFilesystem extends Filesystem
      *
      * @throws IOException When file type is unknown
      */
-    public function mirror($originDir, $targetDir, \Traversable $iterator = null, $options = []): void
+    public function mirror($originDir, $targetDir, ?\Traversable $iterator = null, $options = []): void
     {
         parent::mirror($originDir, $targetDir, $iterator, $options);
     }

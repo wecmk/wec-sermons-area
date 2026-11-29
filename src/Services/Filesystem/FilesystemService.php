@@ -133,7 +133,7 @@ class FilesystemService
      *
      * @return BinaryFileResponse
      */
-    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true)
+    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true)
     {
         $fileMetadata = $this->getFileMetadata($uuid);
         if ($fileMetadata->getIsPublic()) {

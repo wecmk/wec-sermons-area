@@ -140,7 +140,7 @@ class EventRepository extends ServiceEntityRepository
             ->execute();
     }
 
-    public function findBySeries(Series $series, String $order = "ASC", int $maxResults = null)
+    public function findBySeries(Series $series, string $order = "ASC", ?int $maxResults = null)
     {
         $query = $this->createQueryBuilder('event')
             ->leftJoin('event.series', 'series')

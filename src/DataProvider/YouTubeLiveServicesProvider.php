@@ -12,7 +12,7 @@ class YouTubeLiveServicesProvider
     {
     }
 
-    public function getCollection(string $resourceClass, string $operationName = null): array
+    public function getCollection(string $resourceClass, ?string $operationName = null): array
     {
         $response = new YouTubeLiveServices();
         $response->setId(1);
@@ -38,7 +38,7 @@ class YouTubeLiveServicesProvider
         return [$response];
     }
 
-    public function supports(string $resourceClass, string $operationName = null, array $context = []): bool
+    public function supports(string $resourceClass, ?string $operationName = null, array $context = []): bool
     {
         return $resourceClass === YouTubeLiveServices::class;
     }
