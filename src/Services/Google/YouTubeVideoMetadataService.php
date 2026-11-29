@@ -238,7 +238,7 @@ class YouTubeVideoMetadataService
         $liveBroadcast->setContentDetails($contentDetails);
 
         $status = new YouTube\LiveBroadcastStatus();
-        $status->setPrivacyStatus('Unlisted');
+        $status->setPrivacyStatus('unlisted');
         $liveBroadcast->setStatus($status);
 
         $result = $youtube->liveBroadcasts->insert('snippet,contentDetails,status', $liveBroadcast);
