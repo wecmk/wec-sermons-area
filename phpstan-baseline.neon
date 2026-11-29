@@ -21,11 +21,6 @@ parameters:
 			path: src/Controller/GoogleController.php
 
 		-
-			message: "#^Method Symfony\\\\Component\\\\Security\\\\Http\\\\LoginLink\\\\LoginLinkHandlerInterface\\:\\:createLoginLink\\(\\) invoked with 3 parameters, 1\\-2 required\\.$#"
-			count: 1
-			path: src/Controller/SecurityController.php
-
-		-
 			message: "#^Parameter \\#2 \\$default of method Symfony\\\\Component\\\\HttpFoundation\\\\InputBag\\<string\\>\\:\\:get\\(\\) expects string\\|null, int given\\.$#"
 			count: 1
 			path: src/Controller/SermonsController.php
