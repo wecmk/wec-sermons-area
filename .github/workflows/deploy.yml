@@ -24,10 +24,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.1
+      - name: Setup PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.1'
+          php-version: '8.4'
           extensions: ctype, curl, gd, iconv, intl, mbstring, pdo_mysql, sodium, xml, zip
           coverage: none
 
@@ -35,8 +35,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.composer/cache/files
-          key: ${{ runner.os }}-composer-prod-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-prod-
+          key: ${{ runner.os }}-php8.4-composer-prod-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-php8.4-composer-prod-
 
       - name: Install production Composer dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --no-scripts
