@@ -7,10 +7,8 @@ use ApiPlatform\Core\Annotation\ApiResource;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Knp\DoctrineBehaviors\Contract\Entity\SoftDeletableInterface;
-use Knp\DoctrineBehaviors\Model\SoftDeletable\SoftDeletableTrait;
-use Knp\DoctrineBehaviors\Contract\Entity\TimestampableInterface;
-use Knp\DoctrineBehaviors\Model\Timestampable\TimestampableTrait;
+use App\Entity\Traits\SoftDeletableTrait;
+use App\Entity\Traits\TimestampableTrait;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 use App\Repository\SeriesRepository;
@@ -21,7 +19,8 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
  * @ApiResource(attributes={"denormalization_context"={"api_allow_update":true}})
  */
 #[ORM\Entity(repositoryClass: SeriesRepository::class)]
-class Series implements TimestampableInterface, SoftDeletableInterface, \Stringable
+#[ORM\HasLifecycleCallbacks]
+class Series implements \Stringable
 {
     /**
      * Hook SoftDeleteable behavior

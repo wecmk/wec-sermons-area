@@ -8,8 +8,7 @@ use ApiPlatform\Core\Annotation\ApiResource;
 use Doctrine\ORM\Mapping as ORM;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
-use Knp\DoctrineBehaviors\Contract\Entity\TimestampableInterface;
-use Knp\DoctrineBehaviors\Model\Timestampable\TimestampableTrait;
+use App\Entity\Traits\TimestampableTrait;
 use Doctrine\ORM\Id\UuidGenerator;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Serializer\Annotation\SerializedName;
@@ -55,7 +54,8 @@ use Symfony\Component\Serializer\Annotation\SerializedName;
 * )
 */
 #[ORM\Entity(repositoryClass: AttachmentMetadataRepository::class)]
-class AttachmentMetadata implements TimestampableInterface
+#[ORM\HasLifecycleCallbacks]
+class AttachmentMetadata
 {
     use TimestampableTrait;
 

@@ -11,10 +11,8 @@ use App\Repository\EventRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Knp\DoctrineBehaviors\Contract\Entity\SoftDeletableInterface;
-use Knp\DoctrineBehaviors\Model\SoftDeletable\SoftDeletableTrait;
-use Knp\DoctrineBehaviors\Contract\Entity\TimestampableInterface;
-use Knp\DoctrineBehaviors\Model\Timestampable\TimestampableTrait;
+use App\Entity\Traits\SoftDeletableTrait;
+use App\Entity\Traits\TimestampableTrait;
 use ApiPlatform\Core\Bridge\Doctrine\Orm\Filter\DateFilter;
 use App\Doctrine\ShortIdGenerator;
 
@@ -23,7 +21,8 @@ use App\Doctrine\ShortIdGenerator;
  * @ApiFilter(DateFilter::class, properties={"updatedAt"})
  */
 #[ORM\Entity(repositoryClass: EventRepository::class)]
-class Event implements TimestampableInterface, SoftDeletableInterface, CanBeDownloaded
+#[ORM\HasLifecycleCallbacks]
+class Event implements CanBeDownloaded
 {
     /**
      * Hook SoftDeleteable behavior
