@@ -102,7 +102,7 @@ class AttachmentMetadata implements TimestampableInterface
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
     private bool $isPublic = false;
 
-    public function __construct(UuidInterface $uuid = null)
+    public function __construct(?UuidInterface $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::uuid4();
         $this->setCreatedAt(new \DateTime());
