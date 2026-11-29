@@ -354,3 +354,8 @@ public/media/
 ###< symfony/asset-mapper ###
 /.phpunit.cache/
 
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

@@ -14,14 +14,8 @@
             "./config/routes/annotations.yaml"
         ]
     },
-    "doctrine/cache": {
-        "version": "1.10.2"
-    },
     "doctrine/collections": {
         "version": "1.6.7"
-    },
-    "doctrine/common": {
-        "version": "3.1.0"
     },
     "doctrine/data-fixtures": {
         "version": "1.4.4"
@@ -135,9 +129,6 @@
     "guzzlehttp/psr7": {
         "version": "1.8.2"
     },
-    "knplabs/doctrine-behaviors": {
-        "version": "v2.0.8"
-    },
     "knpuniversity/oauth2-client-bundle": {
         "version": "1.20",
         "recipe": {
@@ -168,9 +159,6 @@
             "./config/packages/nelmio_cors.yaml"
         ]
     },
-    "nette/utils": {
-        "version": "v3.2.0"
-    },
     "nikic/php-parser": {
         "version": "v4.10.4"
     },
@@ -185,6 +173,20 @@
     },
     "phpstan/phpstan": {
         "version": "0.12.64"
+    },
+    "phpunit/phpunit": {
+        "version": "10.5",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "10.0",
+            "ref": "bb22cf8d8c554a623b427d5f3416b538f5525233"
+        },
+        "files": [
+            "./.env.test",
+            "./phpunit.xml.dist",
+            "./tests/bootstrap.php"
+        ]
     },
     "psr/cache": {
         "version": "1.0.1"

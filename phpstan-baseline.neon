@@ -1,191 +1,415 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Comparison operation \"\\>\\=\" between int\\<3, max\\> and 3 is always true\\.$#"
+			message: '#^Comparison operation "\>\=" between int\<3, max\> and 3 is always true\.$#'
+			identifier: greaterOrEqual.alwaysTrue
 			count: 1
 			path: src/Command/DatestampSeriesCommand.php
 
 		-
-			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$attachmentMetadataTypeFixtures\\.$#"
+			message: '#^Constructor of class App\\Command\\InitCommand has an unused parameter \$attachmentMetadataTypeFixtures\.$#'
+			identifier: constructor.unusedParameter
 			count: 1
 			path: src/Command/InitCommand.php
 
 		-
-			message: "#^Constructor of class App\\\\Command\\\\InitCommand has an unused parameter \\$messageFixture\\.$#"
+			message: '#^Constructor of class App\\Command\\InitCommand has an unused parameter \$messageFixture\.$#'
+			identifier: constructor.unusedParameter
 			count: 1
 			path: src/Command/InitCommand.php
 
 		-
-			message: "#^Call to an undefined method League\\\\OAuth2\\\\Client\\\\Provider\\\\ResourceOwnerInterface\\:\\:getName\\(\\)\\.$#"
+			message: '#^Call to an undefined method League\\OAuth2\\Client\\Provider\\ResourceOwnerInterface\:\:getName\(\)\.$#'
+			identifier: method.notFound
 			count: 2
 			path: src/Controller/GoogleController.php
 
 		-
-			message: "#^Parameter \\#2 \\$default of method Symfony\\\\Component\\\\HttpFoundation\\\\InputBag\\<string\\>\\:\\:get\\(\\) expects string\\|null, int given\\.$#"
-			count: 1
-			path: src/Controller/SermonsController.php
-
-		-
-			message: "#^Call to method findOneBy\\(\\) on an unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\.$#"
+			message: '#^Call to method findOneBy\(\) on an unknown class App\\DataFixtures\\AttachmentMetadataTypeRepository\.$#'
+			identifier: class.notFound
 			count: 3
 			path: src/DataFixtures/MessageFixture.php
 
 		-
-			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository \\(App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository\\) does not accept App\\\\Repository\\\\AttachmentMetadataTypeRepository\\.$#"
+			message: '#^Property App\\DataFixtures\\MessageFixture\:\:\$attachmentMetadataTypeRepository \(App\\DataFixtures\\AttachmentMetadataTypeRepository\) does not accept App\\Repository\\AttachmentMetadataTypeRepository\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: src/DataFixtures/MessageFixture.php
 
 		-
-			message: "#^Property App\\\\DataFixtures\\\\MessageFixture\\:\\:\\$attachmentMetadataTypeRepository has unknown class App\\\\DataFixtures\\\\AttachmentMetadataTypeRepository as its type\\.$#"
+			message: '#^Property App\\DataFixtures\\MessageFixture\:\:\$attachmentMetadataTypeRepository has unknown class App\\DataFixtures\\AttachmentMetadataTypeRepository as its type\.$#'
+			identifier: class.notFound
 			count: 1
 			path: src/DataFixtures/MessageFixture.php
 
 		-
-			message: "#^PHPDoc tag @return with type array\\|null is not subtype of native type array\\.$#"
+			message: '#^PHPDoc tag @return with type array\|null is not subtype of native type array\.$#'
+			identifier: return.phpDocType
 			count: 1
 			path: src/DataProvider/YouTubeLiveServicesProvider.php
 
 		-
-			message: "#^Variable \\$event in PHPDoc tag @var does not exist\\.$#"
+			message: '#^Variable \$event in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
 			count: 1
 			path: src/DataProvider/YouTubeLiveServicesProvider.php
 
 		-
-			message: "#^Property App\\\\EventListener\\\\AttachmentMetadataDeletedNotifier\\:\\:\\$id is unused\\.$#"
+			message: '#^Property App\\Entity\\AttachmentMetadata\:\:\$complete type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadata.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadata\:\:\$contentLength type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadata.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadata\:\:\$extension type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadata.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadata\:\:\$hashAlgo type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadata.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadata\:\:\$mimeType type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadata.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadataType\:\:\$canBePublic type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadataType.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadataType\:\:\$description type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadataType.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadataType\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadataType.php
+
+		-
+			message: '#^Property App\\Entity\\AttachmentMetadataType\:\:\$type type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/AttachmentMetadataType.php
+
+		-
+			message: '#^Property App\\Entity\\BibleBooks\:\:\$book type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/BibleBooks.php
+
+		-
+			message: '#^Property App\\Entity\\BibleBooks\:\:\$sort type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/BibleBooks.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$apm type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$corrupt type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$date type mapping mismatch\: property can contain DateTimeInterface\|null but database expects DateTimeInterface\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$isPublic type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$privateComments type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$publicComments type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$reading type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$secondReading type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$shortId type mapping mismatch\: property can contain int\|null but database expects int\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$speaker type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$tags type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Event\:\:\$title type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Event.php
+
+		-
+			message: '#^Property App\\Entity\\Series\:\:\$complete type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Series.php
+
+		-
+			message: '#^Property App\\Entity\\Series\:\:\$isPublic type mapping mismatch\: property can contain bool\|null but database expects bool\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Series.php
+
+		-
+			message: '#^Property App\\Entity\\Series\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Series.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$email type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$password type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\User\:\:\$username type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/User.php
+
+		-
+			message: '#^Property App\\Entity\\Variables\:\:\$name type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Variables.php
+
+		-
+			message: '#^Property App\\Entity\\Variables\:\:\$value type mapping mismatch\: property can contain string\|null but database expects string\.$#'
+			identifier: doctrine.columnType
+			count: 1
+			path: src/Entity/Variables.php
+
+		-
+			message: '#^Property App\\EventListener\\AttachmentMetadataDeletedNotifier\:\:\$id is unused\.$#'
+			identifier: property.unused
 			count: 1
 			path: src/EventListener/AttachmentMetadataDeletedNotifier.php
 
 		-
-			message: "#^Call to an undefined method Doctrine\\\\Persistence\\\\ObjectManager\\:\\:createQueryBuilder\\(\\)\\.$#"
+			message: '#^Call to an undefined method Doctrine\\Persistence\\ObjectManager\:\:createQueryBuilder\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: src/EventListener/UpdateShortIdEventListener.php
 
 		-
-			message: "#^Method App\\\\Repository\\\\EventRepository\\:\\:findAllCount\\(\\) should return Doctrine\\\\ORM\\\\Tools\\\\Pagination\\\\Paginator but returns bool\\|float\\|int\\|string\\|null\\.$#"
+			message: '#^Method App\\Repository\\EventRepository\:\:findAllCount\(\) should return Doctrine\\ORM\\Tools\\Pagination\\Paginator but returns bool\|float\|int\|string\|null\.$#'
+			identifier: return.type
 			count: 1
 			path: src/Repository/EventRepository.php
 
 		-
-			message: "#^PHPDoc tag @var has invalid value \\(\\$query Query\\)\\: Unexpected token \"\\$query\", expected type at offset 9$#"
+			message: '#^PHPDoc tag @var has invalid value \(\$query Query\)\: Unexpected token "\$query", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
 			count: 1
 			path: src/Repository/EventRepository.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Attachment\\AttachmentService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Attachment/AttachmentService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentService\\:\\:\\$repository is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Attachment\\AttachmentService\:\:\$repository is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Attachment/AttachmentService.php
 
 		-
-			message: "#^PHPDoc tag @return with type array is incompatible with native type App\\\\Entity\\\\AttachmentMetadataType\\.$#"
+			message: '#^PHPDoc tag @return with type array is incompatible with native type App\\Entity\\AttachmentMetadataType\.$#'
+			identifier: return.phpDocType
 			count: 1
 			path: src/Services/Attachment/AttachmentTypeService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Attachment\\\\AttachmentTypeService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Attachment\\AttachmentTypeService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Attachment/AttachmentTypeService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Event\\\\DbEventSearchService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Event\\DbEventSearchService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Event/DbEventSearchService.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
+			message: '#^PHPDoc tag @param references unknown parameter\: \$name$#'
+			identifier: parameter.notFound
 			count: 1
 			path: src/Services/Event/EventService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Event\\\\EventService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Event\\EventService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Event/EventService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Event\\\\PublicSermonsService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Event\\PublicSermonsService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Event/PublicSermonsService.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$id$#"
+			message: '#^PHPDoc tag @param references unknown parameter\: \$id$#'
+			identifier: parameter.notFound
 			count: 1
 			path: src/Services/Filesystem/FilesystemService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$fileRootPath is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Filesystem\\FilesystemService\:\:\$fileRootPath is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Filesystem/FilesystemService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Filesystem\\FilesystemService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Filesystem/FilesystemService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$paramRootPath is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Filesystem\\FilesystemService\:\:\$paramRootPath is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Filesystem/FilesystemService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Filesystem\\\\FilesystemService\\:\\:\\$repository is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Filesystem\\FilesystemService\:\:\$repository is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Filesystem/FilesystemService.php
 
 		-
-			message: "#^Parameter \\#2 \\$data of function fwrite expects string, resource given\\.$#"
+			message: '#^Parameter \#2 \$data of function fwrite expects string, resource given\.$#'
+			identifier: argument.type
 			count: 1
 			path: src/Services/Filesystem/WecFilesystem.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:\\$filesystem is never read, only written\\.$#"
+			message: '#^Property App\\Services\\Filesystem\\WecFilesystem\:\:\$filesystem is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Filesystem/WecFilesystem.php
 
 		-
-			message: "#^Else branch is unreachable because ternary operator condition is always true\\.$#"
+			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: src/Services/Google/YouTubeVideoMetadataService.php
+
+		-
+			message: '#^Property App\\Services\\Google\\YouTubeVideoMetadataService\:\:\$router is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/Google/YouTubeVideoMetadataService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\Google\\\\YouTubeVideoMetadataService\\:\\:\\$router is never read, only written\\.$#"
-			count: 1
-			path: src/Services/Google/YouTubeVideoMetadataService.php
-
-		-
-			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) has invalid return type App\\\\Services\\\\User\\\\Series\\.$#"
+			message: '#^Method App\\Services\\User\\UserService\:\:create\(\) has invalid return type App\\Services\\User\\Series\.$#'
+			identifier: class.notFound
 			count: 1
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^Method App\\\\Services\\\\User\\\\UserService\\:\\:create\\(\\) should return App\\\\Services\\\\User\\\\Series but returns App\\\\Entity\\\\User\\.$#"
+			message: '#^Method App\\Services\\User\\UserService\:\:create\(\) should return App\\Services\\User\\Series but returns App\\Entity\\User\.$#'
+			identifier: return.type
 			count: 1
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$name$#"
+			message: '#^PHPDoc tag @param references unknown parameter\: \$name$#'
+			identifier: parameter.notFound
 			count: 1
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^PHPDoc tag @param references unknown parameter\\: \\$series$#"
+			message: '#^PHPDoc tag @param references unknown parameter\: \$series$#'
+			identifier: parameter.notFound
 			count: 1
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^Property App\\\\Services\\\\User\\\\UserService\\:\\:\\$logger is never read, only written\\.$#"
+			message: '#^Property App\\Services\\User\\UserService\:\:\$logger is never read, only written\.$#'
+			identifier: property.onlyWritten
 			count: 1
 			path: src/Services/User/UserService.php
 
 		-
-			message: "#^Parameter \\#2 \\$content of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects resource, string given\\.$#"
+			message: '#^Parameter \#2 \$content of method App\\Services\\Filesystem\\WecFilesystem\:\:writeContentToFile\(\) expects resource, string given\.$#'
+			identifier: argument.type
 			count: 2
 			path: tests/Unit/Services/WecFilesystemTest.php
 
 		-
-			message: "#^Parameter \\#4 \\$length of method App\\\\Services\\\\Filesystem\\\\WecFilesystem\\:\\:writeContentToFile\\(\\) expects null, int given\\.$#"
+			message: '#^Parameter \#4 \$length of method App\\Services\\Filesystem\\WecFilesystem\:\:writeContentToFile\(\) expects null, int given\.$#'
+			identifier: argument.type
 			count: 2
 			path: tests/Unit/Services/WecFilesystemTest.php
+
+		-
+			message: '#^Call to function method_exists\(\) with ''Symfony\\\\Component\\\\Dotenv\\\\Dotenv'' and ''bootEnv'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: tests/bootstrap.php
