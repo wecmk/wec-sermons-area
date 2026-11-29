@@ -41,15 +41,16 @@ jobs:
       - name: Install production Composer dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --classmap-authoritative --no-scripts
 
-      - name: Install importmap vendor assets and compile AssetMapper
+      - name: Install bundle/importmap assets and compile AssetMapper
         env:
           APP_ENV: prod
           APP_DEBUG: '0'
         run: |
+          php bin/console assets:install public --env=prod --no-debug
           php bin/console importmap:install --env=prod --no-debug
           php bin/console asset-map:compile --env=prod --no-debug
 
-      - name: Configure SSH for remote-access deploy user
+      - name: Configure SSH for members deploy user
         env:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_HOST: ${{ secrets.VPS_HOST }}

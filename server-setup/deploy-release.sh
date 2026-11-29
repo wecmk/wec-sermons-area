@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finalises an uploaded release as the unprivileged `remote-access` user.
+# Finalises an uploaded release as the unprivileged `members` user.
 # Requires zero root privileges and zero chmod/chown.
 set -euo pipefail
 umask 0027
