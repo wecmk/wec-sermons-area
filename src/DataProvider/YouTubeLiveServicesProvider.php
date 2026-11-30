@@ -12,6 +12,9 @@ class YouTubeLiveServicesProvider
     {
     }
 
+    /**
+     * @return list<YouTubeLiveServices>
+     */
     public function getCollection(string $resourceClass, ?string $operationName = null): array
     {
         $response = new YouTubeLiveServices();
@@ -26,7 +29,7 @@ class YouTubeLiveServicesProvider
 
         $searchText = (date('D') === 'Sun') ? "Today" : "Next Sunday";
         $nextSunday = $this->getServices($searchText);
-        if (null != $nextSunday) {
+        if ($nextSunday !== []) {
             if (array_key_exists("AM", $nextSunday)) {
                 $response->setNextWeekAm($nextSunday['AM']);
             }
@@ -38,29 +41,24 @@ class YouTubeLiveServicesProvider
         return [$response];
     }
 
+    /**
+     * @param array<string, mixed> $context
+     */
     public function supports(string $resourceClass, ?string $operationName = null, array $context = []): bool
     {
         return $resourceClass === YouTubeLiveServices::class;
     }
 
     /**
-     * Returns an array
-     * array[AM] = link to service
-     * array[PM] = link to service
-     *
-     * or [] is null if no link provided
-     *
-     * @param $search
-     * @return array|null
+     * @return array<string, string>
      */
-    private function getServices($search): array
+    private function getServices(string $search): array
     {
         $lastSundayServices = $this->eventRepository->servicesByDate($search);
 
         $response = [];
-        /** @var Event $event */;
         foreach ($lastSundayServices as $event) {
-            if ($event->getYouTubeLink() != null) {
+            if ($event->getYouTubeLink() !== null) {
                 $response[$event->getApm()] = $event->getYouTubeLink();
             }
         }

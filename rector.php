@@ -3,25 +3,39 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Doctrine\Set\DoctrineSetList;
-use Rector\Set\ValueObject\LevelSetList;
-use Rector\Set\ValueObject\SetList;
-use Rector\Symfony\Set\SensiolabsSetList;
 use Rector\Symfony\Set\SymfonySetList;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 
+$containerXml = __DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml';
+if (!file_exists($containerXml)) {
+    $containerXml = __DIR__ . '/var/cache/test/App_KernelTestDebugContainer.xml';
+}
+
 return RectorConfig::configure()
-    ->withSymfonyContainerXml(__DIR__ . '/var/cache/dev/App_KernelDevDebugContainer.xml')
+    ->withPaths([
+        __DIR__ . '/src',
+        __DIR__ . '/tests',
+    ])
+    ->withSymfonyContainerXml($containerXml)
+    ->withPhpSets(php84: true)
+    ->withComposerBased(
+        twig: true,
+        doctrine: true,
+        phpunit: true,
+        symfony: true,
+    )
+    ->withPreparedSets(
+        codeQuality: true,
+        doctrineCodeQuality: true,
+        symfonyCodeQuality: true,
+    )
+    ->withAttributesSets(
+        symfony: true,
+        doctrine: true,
+        sensiolabs: true,
+    )
     ->withSets([
-        SymfonySetList::SYMFONY_71,
-        SymfonySetList::SYMFONY_CODE_QUALITY,
         SymfonySetList::SYMFONY_CONSTRUCTOR_INJECTION,
-        DoctrineSetList::DOCTRINE_CODE_QUALITY,
-        SetList::CODE_QUALITY,
-        DoctrineSetList::ANNOTATIONS_TO_ATTRIBUTES,
-        SymfonySetList::ANNOTATIONS_TO_ATTRIBUTES,
-        SensiolabsSetList::ANNOTATIONS_TO_ATTRIBUTES,
-        LevelSetList::UP_TO_PHP_82,
     ])
     ->withRules([
         AddReturnTypeDeclarationBasedOnParentClassMethodRector::class,

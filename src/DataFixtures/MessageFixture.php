@@ -5,18 +5,15 @@ namespace App\DataFixtures;
 use App\Entity\AttachmentMetadata;
 use App\Entity\Event;
 use App\Entity\Series;
-use App\Entity\Speaker;
+use App\Repository\AttachmentMetadataTypeRepository;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class MessageFixture extends Fixture implements \Doctrine\Bundle\FixturesBundle\FixtureGroupInterface
+class MessageFixture extends Fixture implements FixtureGroupInterface
 {
-    /** @var AttachmentMetadataTypeRepository $attachmentMetadataTypeRepository */
-    private $attachmentMetadataTypeRepository;
-
-    public function __construct(\App\Repository\AttachmentMetadataTypeRepository $attachmentMetadataTypeRepository)
+    public function __construct(private readonly AttachmentMetadataTypeRepository $attachmentMetadataTypeRepository)
     {
-        $this->attachmentMetadataTypeRepository = $attachmentMetadataTypeRepository;
     }
 
     public function load(ObjectManager $manager): void

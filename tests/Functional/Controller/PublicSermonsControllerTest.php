@@ -43,5 +43,10 @@ final class PublicSermonsControllerTest extends DatabaseWebTestCase
         $this->client->loginUser($user);
         $this->client->request('GET', '/publicsermon/' . $privateAttachment->getId() . '/download');
         self::assertResponseStatusCodeSame(403);
+
+        // Even when the file does not exist on disk, authorization check runs first and returns 403
+        @unlink($this->testMediaDir . DIRECTORY_SEPARATOR . $privateAttachment->getUuid()->toString());
+        $this->client->request('GET', '/publicsermon/' . $privateAttachment->getId() . '/download');
+        self::assertResponseStatusCodeSame(403);
     }
 }

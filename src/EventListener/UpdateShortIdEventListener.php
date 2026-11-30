@@ -1,34 +1,118 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\EventListener;
 
 use App\Entity\Event;
-use Doctrine\Persistence\Event\LifecycleEventArgs;
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostFlushEventArgs;
+use Doctrine\ORM\Events;
+use Symfony\Contracts\Service\ResetInterface;
 
-class UpdateShortIdEventListener
+#[AsDoctrineListener(event: Events::onFlush, priority: 500)]
+#[AsDoctrineListener(event: Events::postFlush)]
+class UpdateShortIdEventListener implements ResetInterface
 {
-    // the listener methods receive an argument which gives you access to
-    // both the entity object of the event and the entity manager itself
-    public function prePersist(LifecycleEventArgs $args): void
-    {
-        $entity = $args->getObject();
+    private const string LOCK_NAME = 'wec_event_short_id';
+    private const int MIN_SHORT_ID = 4000;
 
-        // if this listener only applies to certain entity types,
-        // add some code to check the entity type as early as possible
-        if (!$entity instanceof Event) {
+    private ?Connection $lockedConnection = null;
+
+    public function __destruct()
+    {
+        $this->releaseLock();
+    }
+
+    public function onFlush(OnFlushEventArgs $args): void
+    {
+        $em = $args->getObjectManager();
+        $uow = $em->getUnitOfWork();
+
+        /** @var list<Event> $eventsNeedingShortId */
+        $eventsNeedingShortId = [];
+        $maxExplicitShortId = 0;
+
+        foreach ($uow->getScheduledEntityInsertions() as $entity) {
+            if (!$entity instanceof Event) {
+                continue;
+            }
+
+            $shortId = $entity->getShortId();
+            if ($shortId === null || $shortId <= 0) {
+                $eventsNeedingShortId[] = $entity;
+            } elseif ($shortId > $maxExplicitShortId) {
+                $maxExplicitShortId = $shortId;
+            }
+        }
+
+        if ($eventsNeedingShortId === []) {
             return;
         }
 
-        $em = $args->getObjectManager();
-        $result = $em->createQueryBuilder()
-            ->select('MAX(event.shortId)')
-            ->from(Event::class, 'event')
-            ->OrderBy('event.shortId', 'DESC')
-            ->getQuery()
-            ->getSingleScalarResult();
+        $connection = $em->getConnection();
+        $isMySql = $connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
 
-        if ($entity->getShortId() == null) {
-            $entity->setShortId(($result < 4000) ? 4000 : $result + 1);
+        if ($isMySql) {
+            $acquired = (int) $connection->fetchOne(
+                'SELECT GET_LOCK(:lockName, :timeout)',
+                ['lockName' => self::LOCK_NAME, 'timeout' => 10]
+            );
+            if ($acquired !== 1) {
+                throw new \RuntimeException('Unable to acquire lock for generating Event shortId.');
+            }
+            $this->lockedConnection = $connection;
+        }
+
+        $classMetadata = $em->getClassMetadata(Event::class);
+        $quotedTable = $connection->quoteIdentifier($classMetadata->getTableName());
+        $quotedColumn = $connection->quoteIdentifier($classMetadata->getColumnName('shortId'));
+
+        $sql = sprintf('SELECT MAX(%s) FROM %s', $quotedColumn, $quotedTable);
+        if ($isMySql) {
+            $sql .= ' FOR UPDATE';
+        }
+
+        $dbMax = (int) $connection->fetchOne($sql);
+        $highestExisting = max($dbMax, $maxExplicitShortId);
+        $nextShortId = $highestExisting < self::MIN_SHORT_ID ? self::MIN_SHORT_ID : $highestExisting + 1;
+
+        foreach ($eventsNeedingShortId as $event) {
+            $event->setShortId($nextShortId++);
+            $uow->recomputeSingleEntityChangeSet($classMetadata, $event);
+        }
+    }
+
+    public function postFlush(PostFlushEventArgs $args): void
+    {
+        $this->releaseLock();
+    }
+
+    public function reset(): void
+    {
+        $this->releaseLock();
+    }
+
+    private function releaseLock(): void
+    {
+        if ($this->lockedConnection === null) {
+            return;
+        }
+
+        $connection = $this->lockedConnection;
+        $this->lockedConnection = null;
+
+        if (!$connection->isConnected()) {
+            return;
+        }
+
+        try {
+            $connection->fetchOne('SELECT RELEASE_LOCK(:lockName)', ['lockName' => self::LOCK_NAME]);
+        } catch (\Throwable) {
+            // Connection may already be closing or torn down.
         }
     }
 }

@@ -16,19 +16,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
     private ?int $id = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 180, unique: true)]
-    private ?string $username = null;
+    private string $username = '';
 
+    /**
+     * @var list<string>
+     */
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::JSON)]
-    private $roles = [];
+    private array $roles = [];
 
     /**
      * @var string The hashed password
      */
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING)]
-    private ?string $password = null;
+    private string $password = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $email = null;
+    private string $email = '';
 
     private ?string $plainPassword = null;
 
@@ -66,9 +69,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
         return array_unique($roles);
     }
 
+    /**
+     * @param string[] $roles
+     */
     public function setRoles(array $roles): self
     {
-        $this->roles = $roles;
+        $this->roles = array_values($roles);
 
         return $this;
     }

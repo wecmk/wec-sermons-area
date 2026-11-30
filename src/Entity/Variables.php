@@ -15,17 +15,16 @@ class Variables
     private ?int $id = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $name = null;
+    private string $name = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
-    private ?string $value = null;
+    private string $value = '';
 
     public function __construct(?string $name = null)
     {
         if ($name !== null) {
             $this->name = $name;
         }
-        $this->value = null;
     }
 
     public function getId(): ?int
@@ -33,7 +32,7 @@ class Variables
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -47,7 +46,7 @@ class Variables
 
     public function getValue(?string $default = null): ?string
     {
-        return $this->value ?? $default;
+        return $this->value !== '' ? $this->value : $default;
     }
 
     public function setValue(string $value): self

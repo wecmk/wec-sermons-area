@@ -1,8 +1,6 @@
-includes:
-    - phpstan-baseline.neon
-
 parameters:
-    level: 5
+    phpVersion: 80400
+    level: 6
     paths:
         - src
         - tests
@@ -14,5 +12,10 @@ parameters:
         -
             # UsersFixture.php is gitignored (local-only seed data) and optional in InitCommand
             message: '#Parameter \$usersFixture of method App\\Command\\InitCommand::__construct\(\) has invalid type App\\DataFixtures\\UsersFixture\.#'
+            path: src/Command/InitCommand.php
+            reportUnmatched: false
+        -
+            # Follow-on error when UsersFixture is missing (CI): its type is unknown, so it cannot be proven a Fixture
+            identifier: assign.propertyType
             path: src/Command/InitCommand.php
             reportUnmatched: false

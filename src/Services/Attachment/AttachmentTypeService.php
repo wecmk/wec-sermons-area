@@ -2,29 +2,19 @@
 
 namespace App\Services\Attachment;
 
-use Psr\Log\LoggerInterface;
 use App\Entity\AttachmentMetadataType;
-use Ramsey\Uuid\Uuid;
-use App\Entity\UploadedContent;
+use App\Repository\AttachmentMetadataTypeRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
-/*
- * @author Samuel Pearce <samuel.pearce@open.ac.uk>
- */
 class AttachmentTypeService
 {
-    /* @var $repository \Doctrine\Common\Persistence\ObjectManager */
-    private $repository;
+    private readonly AttachmentMetadataTypeRepository $repository;
 
-    public function __construct(private readonly LoggerInterface $logger, private readonly \Doctrine\ORM\EntityManagerInterface $em)
+    public function __construct(private readonly EntityManagerInterface $em)
     {
         $this->repository = $this->em->getRepository(AttachmentMetadataType::class);
     }
 
-    /**
-     * Returns an array of matching items
-     * @param string $name
-     * @return array
-     */
     public function create(string $name, string $type, string $description, bool $canBePublic = true): AttachmentMetadataType
     {
         $attachment = new AttachmentMetadataType($type, $name, $description, $canBePublic);
@@ -35,10 +25,10 @@ class AttachmentTypeService
         return $attachment;
     }
 
-    public function findByType($type)
+    public function findByType(string $type): ?AttachmentMetadataType
     {
         return $this->repository->findOneBy([
-            'type' => $type
+            'type' => $type,
         ]);
     }
 }

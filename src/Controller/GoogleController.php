@@ -15,6 +15,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -127,12 +128,18 @@ class GoogleController extends AbstractController
         }
     }
 
-    #[Route(path: '/youtube/{id}', name: 'youtube')]
+    #[Route(path: '/youtube/{id}', name: 'youtube', methods: ['POST'])]
     public function youTube(
+        Request $request,
         YouTubeVideoMetadataService $youTubeVideoMetadataService,
         EventRepository $eventRepository,
         int $id
     ): Response {
+        $csrfToken = $request->request->get('_token') ?? $request->headers->get('X-CSRF-Token');
+        if (!is_string($csrfToken) || !$this->isCsrfTokenValid('youtube_update_' . $id, $csrfToken)) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
         $event = $eventRepository->findOneBy(['shortId' => $id]);
         if ($event === null) {
             throw $this->createNotFoundException('shortId not found');

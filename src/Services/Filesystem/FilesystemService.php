@@ -3,12 +3,8 @@
 namespace App\Services\Filesystem;
 
 use App\Entity\AttachmentMetadata;
-use App\Entity\AttachmentMetadataType;
-use App\Entity\Event;
 use App\Entity\UploadedContent;
-use Doctrine\Common\Persistence\ObjectManager;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
@@ -23,17 +19,10 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 class FilesystemService
 {
-    private $paramRootPath = "fileRootPath";
-
-    /* @var $repository ObjectManager */
-    private $repository;
-
-    /**
-     * @param string $fileRootPath
-     */
-    public function __construct(private readonly LoggerInterface $logger, private readonly EntityManagerInterface $em, private readonly WecFilesystem $filesystem, private $fileRootPath)
-    {
-        $this->repository = $this->em->getRepository(AttachmentMetadata::class);
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly WecFilesystem $filesystem
+    ) {
     }
 
     /**
@@ -60,11 +49,26 @@ class FilesystemService
         /** @var AttachmentMetadata $fileMetadata */
         $fileMetadata = $this->getFileMetadata($id);
 
+        if ($fileMetadata->getComplete() === true) {
+            throw new \LogicException('Attachment upload is already complete.');
+        }
+
+        $range = $uploadedContent->getUploadedContentRange();
+        $expectedLength = (int) $fileMetadata->getContentLength();
+        if ($expectedLength <= 0 || $range->totalSize() !== $expectedLength || $range->endsAt() >= $expectedLength) {
+            throw new \InvalidArgumentException('Content-Range does not match expected attachment size.');
+        }
+
+        $content = (string) $uploadedContent->getContent();
+        if (strlen($content) !== $range->length()) {
+            throw new \InvalidArgumentException('Uploaded chunk length does not match Content-Range.');
+        }
+
         return $this->filesystem->writeContentToFile(
-            $fileMetadata->getUuid(),
-            $uploadedContent->getContent(),
-            $uploadedContent->getUploadedContentRange()->startsAt(),
-            $uploadedContent->getUploadedContentRange()->length()
+            $fileMetadata->getUuid()->toString(),
+            $content,
+            $range->startsAt(),
+            $range->length()
         );
     }
 
@@ -73,7 +77,7 @@ class FilesystemService
      * @param UuidInterface $id
      * @return AttachmentMetadata check attachmentMetadata->getComplete() to validate if upload was successful
      */
-    public function completeAndValidateUpload(UuidInterface $id)
+    public function completeAndValidateUpload(UuidInterface $id): AttachmentMetadata
     {
         $fileMetadata = $this->getFileMetadata($id);
         $isValid = $this->hashIsValidFromAttachmentMetadata($fileMetadata);
@@ -85,18 +89,18 @@ class FilesystemService
         return $fileMetadata;
     }
 
-    public function hashIsValid(UuidInterface $id)
+    public function hashIsValid(UuidInterface $id): bool
     {
         $fileMetadata = $this->getFileMetadata($id);
         return $this->hashIsValidFromAttachmentMetadata($fileMetadata);
     }
 
-    private function hashIsValidFromAttachmentMetadata(AttachmentMetadata $fileMetadata)
+    private function hashIsValidFromAttachmentMetadata(AttachmentMetadata $fileMetadata): bool
     {
         return $this->filesystem->hashIsValid(
             $fileMetadata->getUuid(),
             $fileMetadata->getHash(),
-            $fileMetadata->getHashAlgo()
+            (string) $fileMetadata->getHashAlgo()
         );
     }
 
@@ -116,30 +120,59 @@ class FilesystemService
         return $result;
     }
 
-    public function getFileSize(UuidInterface $uuid)
+    public function getFileSize(UuidInterface $uuid): int|false
     {
         return $this->filesystem->size($uuid->toString());
     }
 
     /**
-     * @param int                 $id               The Uuid of the file to serve
+     * @param UuidInterface       $uuid               The Uuid of the file to serve
      * @param int                 $status             The response status code
-     * @param array               $headers            An array of response headers
+     * @param array<string, mixed> $headers           An array of response headers
      * @param bool                $public             Files are public by default
      * @param string|null         $contentDisposition The type of Content-Disposition to set automatically with the filename
      * @param bool                $autoEtag           Whether the ETag header should be automatically set
      * @param bool                $autoLastModified   Whether the Last-Modified header should be automatically set
      *
-     *
      * @return BinaryFileResponse
      */
-    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true)
+    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true): BinaryFileResponse
     {
-        $fileMetadata = $this->getFileMetadata($uuid);
-        if ($fileMetadata->getIsPublic()) {
-            return new BinaryFileResponse($this->filesystem->getFilePath($uuid->toString()), $status, $headers, $public, $contentDisposition, $autoEtag, $autoLastModified);
-        } else {
-            throw new AccessDeniedException("This file is not publicly accessible");
+        return $this->generateBinaryFileResponseForMetadata(
+            $this->getFileMetadata($uuid),
+            $status,
+            $headers,
+            $public,
+            $contentDisposition,
+            $autoEtag,
+            $autoLastModified
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $headers
+     */
+    public function generateBinaryFileResponseForMetadata(
+        AttachmentMetadata $fileMetadata,
+        int $status = 200,
+        array $headers = [],
+        bool $public = true,
+        ?string $contentDisposition = null,
+        bool $autoEtag = false,
+        bool $autoLastModified = true
+    ): BinaryFileResponse {
+        if (!$fileMetadata->isDownloadable()) {
+            throw new AccessDeniedException('This file is not publicly accessible');
         }
+
+        return new BinaryFileResponse(
+            $this->filesystem->getFilePath($fileMetadata->getUuid()->toString()),
+            $status,
+            $headers,
+            $public,
+            $contentDisposition,
+            $autoEtag,
+            $autoLastModified
+        );
     }
 }

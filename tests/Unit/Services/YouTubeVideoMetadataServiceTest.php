@@ -9,7 +9,6 @@ use App\Services\Google\YouTubeVideoMetadataService;
 use Google_Client;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use Symfony\Component\Routing\RouterInterface;
 
 final class YouTubeVideoMetadataServiceTest extends TestCase
 {
@@ -19,12 +18,10 @@ final class YouTubeVideoMetadataServiceTest extends TestCase
     public function testExtractVideoId(?string $link, ?string $expected): void
     {
         $credentials = $this->createMock(GoogleCredentials::class);
-        $router = $this->createMock(RouterInterface::class);
         $googleClient = $this->createMock(Google_Client::class);
 
         $service = new YouTubeVideoMetadataService(
             new NullLogger(),
-            $router,
             $credentials,
             'client-id',
             'client-secret',
@@ -79,7 +76,6 @@ final class YouTubeVideoMetadataServiceTest extends TestCase
 
         $service = new YouTubeVideoMetadataService(
             new NullLogger(),
-            $this->createMock(RouterInterface::class),
             $credentials,
             'client-id',
             'client-secret',
@@ -118,7 +114,6 @@ final class YouTubeVideoMetadataServiceTest extends TestCase
 
         $service = new YouTubeVideoMetadataService(
             new NullLogger(),
-            $this->createMock(RouterInterface::class),
             $credentials,
             'client-id',
             'client-secret',
@@ -150,7 +145,6 @@ final class YouTubeVideoMetadataServiceTest extends TestCase
 
         $service = new YouTubeVideoMetadataService(
             new NullLogger(),
-            $this->createMock(RouterInterface::class),
             $credentials,
             'client-id',
             'client-secret',
@@ -171,7 +165,6 @@ final class YouTubeVideoMetadataServiceTest extends TestCase
 
         $service = new YouTubeVideoMetadataService(
             new NullLogger(),
-            $this->createMock(RouterInterface::class),
             $credentials,
             'client-id',
             'client-secret',

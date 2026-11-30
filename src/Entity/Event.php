@@ -4,25 +4,16 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiFilter;
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use App\Entity\Traits\SoftDeletableTrait;
+use App\Entity\Traits\TimestampableTrait;
 use App\Repository\EventRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Traits\SoftDeletableTrait;
-use App\Entity\Traits\TimestampableTrait;
-use ApiPlatform\Core\Bridge\Doctrine\Orm\Filter\DateFilter;
-use App\Doctrine\ShortIdGenerator;
 
-/**
- * @ApiResource(attributes={"order"={"date": "DESC", "apm": "DESC"}})
- * @ApiFilter(DateFilter::class, properties={"updatedAt"})
- */
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class Event implements CanBeDownloaded
+class Event implements CanBeDownloaded, SoftDeletableInterface
 {
     /**
      * Hook SoftDeleteable behavior
@@ -31,49 +22,43 @@ class Event implements CanBeDownloaded
     use SoftDeletableTrait;
     use TimestampableTrait;
 
-    /**
-     * @ApiProperty(identifier=false, readable=false)
-     */
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER, nullable: false)]
-    private int $id;
+    private ?int $id = null;
 
-    /**
-     * @ApiProperty(identifier=true)
-     */
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER, unique: true, nullable: false)]
-    private ?int $shortId = null;
+    private int $shortId = 0;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $date;
+    private \DateTimeInterface $date;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 3)]
-    private ?string $apm = null;
+    private string $apm = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $reading = '';
+    private string $reading = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $secondReading = '';
+    private string $secondReading = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $title = '';
+    private string $title = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
-    private ?bool $corrupt = false;
+    private bool $corrupt = false;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
-    private ?bool $isPublic = false;
+    private bool $isPublic = false;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
-    private ?string $tags = "";
+    private string $tags = "";
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
-    private ?string $publicComments = "";
+    private string $publicComments = "";
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
-    private ?string $privateComments = "";
+    private string $privateComments = "";
 
     /**
      * @var \Doctrine\Common\Collections\Collection<int, \App\Entity\AttachmentMetadata>
@@ -88,7 +73,7 @@ class Event implements CanBeDownloaded
     private ?string $youTubeLink = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255, nullable: false)]
-    private ?string $speaker = "";
+    private string $speaker = "";
 
     /**
      * @var \Doctrine\Common\Collections\Collection<int, \App\Entity\Series>
@@ -128,7 +113,7 @@ class Event implements CanBeDownloaded
 
         return $this;
     }
-    public function getDate(): ?\DateTimeInterface
+    public function getDate(): \DateTimeInterface
     {
         return $this->date;
     }
@@ -140,14 +125,14 @@ class Event implements CanBeDownloaded
         return $this;
     }
 
-    public function getApm(): ?string
+    public function getApm(): string
     {
         return $this->apm;
     }
 
-    public function setApm($apm): self
+    public function setApm(?string $apm): self
     {
-        $this->apm = $apm;
+        $this->apm = $apm ?? '';
 
         return $this;
     }
@@ -249,7 +234,7 @@ class Event implements CanBeDownloaded
     }
 
     /**
-     * @return Collection|AttachmentMetadata[]
+     * @return Collection<int, AttachmentMetadata>
      */
     public function getAttachmentMetadata(): Collection
     {
@@ -291,19 +276,43 @@ class Event implements CanBeDownloaded
         return $this;
     }
 
-    public function filename($extension)
+    public function filename(?string $extension): string
     {
-        return $this->getDate()->format("Y-m-d")
-                . $this->formatFileNamePart($this->getApm())
-                . $this->formatFileNamePart($this->getReading())
-                . $this->formatFileNamePart($this->getTitle())
-                . $this->formatFileNamePart($this->getSpeaker())
-                . $extension;
+        return $this->getDate()->format('Y-m-d')
+            . $this->formatFileNamePart($this->getApm())
+            . $this->formatFileNamePart($this->getReading())
+            . $this->formatFileNamePart($this->getTitle())
+            . $this->formatFileNamePart($this->getSpeaker())
+            . $this->normalizeExtension($extension);
     }
 
-    private function formatFileNamePart($stringPart)
+    private function formatFileNamePart(?string $stringPart): string
     {
-        return (empty($stringPart)) ? "" : " - " . $stringPart;
+        $sanitized = $this->sanitizeFilenamePart($stringPart);
+
+        return $sanitized === '' ? '' : ' - ' . $sanitized;
+    }
+
+    private function sanitizeFilenamePart(?string $part): string
+    {
+        if ($part === null || $part === '') {
+            return '';
+        }
+
+        $sanitized = preg_replace('/[\x00-\x1F\x7F]+/', '', $part) ?? '';
+        $sanitized = str_replace(['/', '\\'], '-', $sanitized);
+
+        return trim($sanitized);
+    }
+
+    private function normalizeExtension(?string $extension): string
+    {
+        $clean = $this->sanitizeFilenamePart($extension);
+        if ($clean === '' || $clean === '.') {
+            return '';
+        }
+
+        return str_starts_with($clean, '.') ? $clean : '.' . $clean;
     }
 
     public function getSpeaker(): ?string
@@ -319,7 +328,7 @@ class Event implements CanBeDownloaded
     }
 
     /**
-     * @return Collection|Series[]
+     * @return Collection<int, Series>
      */
     public function getSeries(): Collection
     {
@@ -354,13 +363,17 @@ class Event implements CanBeDownloaded
         return $this;
     }
 
-    public function getFilename($extension)
+    public function getFilename(?string $extension): string
     {
-        return $this->getDate()->format('Y-m-d') . "-"
-            . $this->getApm() . "-"
-            . $this->getReading() . "-"
-            . $this->getTitle() . "-"
-            . $this->getSpeaker() . "-"
-            . $this->getLegacyId();
+        $parts = array_filter([
+            $this->getDate()->format('Y-m-d'),
+            $this->sanitizeFilenamePart($this->getApm()),
+            $this->sanitizeFilenamePart($this->getReading()),
+            $this->sanitizeFilenamePart($this->getTitle()),
+            $this->sanitizeFilenamePart($this->getSpeaker()),
+            $this->sanitizeFilenamePart($this->getLegacyId()),
+        ], static fn (string $part): bool => $part !== '');
+
+        return implode('-', $parts) . $this->normalizeExtension($extension);
     }
 }

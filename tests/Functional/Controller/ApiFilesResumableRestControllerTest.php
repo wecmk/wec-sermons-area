@@ -115,4 +115,73 @@ final class ApiFilesResumableRestControllerTest extends DatabaseWebTestCase
 
         self::assertResponseStatusCodeSame(400);
     }
+
+    public function testRegularMemberCannotUploadBinary(): void
+    {
+        $this->createUser('regular_member', 'memberpass', ['ROLE_USER']);
+        $event = $this->createEvent(title: 'Forbidden Upload Test');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'Hello', isPublic: true, complete: false);
+
+        $this->client->request(
+            'PUT',
+            '/api/attachment_metadatas/' . $attachment->getUuid()->toString() . '/binary',
+            [],
+            [],
+            [
+                'HTTP_Content-Range' => 'bytes 0-4/5',
+                'PHP_AUTH_USER' => 'regular_member',
+                'PHP_AUTH_PW' => 'memberpass',
+            ],
+            'Hello'
+        );
+
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testResumableUploadRejectsCompletedAttachment(): void
+    {
+        $this->createUser('uploader', 'uploadpass', ['ROLE_API']);
+        $event = $this->createEvent(title: 'Completed Upload Test');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'Hello', isPublic: true, complete: true);
+
+        $this->client->request(
+            'PUT',
+            '/api/attachment_metadatas/' . $attachment->getUuid()->toString() . '/binary',
+            [],
+            [],
+            [
+                'HTTP_Content-Range' => 'bytes 0-4/5',
+                'PHP_AUTH_USER' => 'uploader',
+                'PHP_AUTH_PW' => 'uploadpass',
+            ],
+            'Hello'
+        );
+
+        self::assertResponseStatusCodeSame(409);
+    }
+
+    public function testResumableUploadRejectsInvalidContentRange(): void
+    {
+        $this->createUser('uploader', 'uploadpass', ['ROLE_API']);
+        $event = $this->createEvent(title: 'Bad Range Test');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'Hello', isPublic: true, complete: false);
+
+        $this->client->request(
+            'PUT',
+            '/api/attachment_metadatas/' . $attachment->getUuid()->toString() . '/binary',
+            [],
+            [],
+            [
+                'HTTP_Content-Range' => 'bytes invalid',
+                'PHP_AUTH_USER' => 'uploader',
+                'PHP_AUTH_PW' => 'uploadpass',
+            ],
+            'Hello'
+        );
+
+        self::assertResponseStatusCodeSame(400);
+    }
 }

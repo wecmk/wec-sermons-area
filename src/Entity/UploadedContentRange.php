@@ -15,33 +15,46 @@ namespace App\Entity;
  */
 class UploadedContentRange
 {
-    public function __construct(private readonly string $rangeHeader)
+    private readonly int $startsAt;
+    private readonly int $endsAt;
+    private readonly int $totalSize;
+
+    public function __construct(string $rangeHeader)
     {
+        if (preg_match('/^bytes (\d+)-(\d+)\/(\d+)$/', trim($rangeHeader), $matches) !== 1) {
+            throw new \InvalidArgumentException(sprintf('Invalid Content-Range header "%s".', $rangeHeader));
+        }
+
+        $startsAt = (int) $matches[1];
+        $endsAt = (int) $matches[2];
+        $totalSize = (int) $matches[3];
+
+        if ($totalSize <= 0 || $startsAt > $endsAt || $endsAt >= $totalSize) {
+            throw new \InvalidArgumentException(sprintf('Out-of-bounds Content-Range header "%s".', $rangeHeader));
+        }
+
+        $this->startsAt = $startsAt;
+        $this->endsAt = $endsAt;
+        $this->totalSize = $totalSize;
     }
 
-    public function startsAt()
+    public function startsAt(): int
     {
-        $matches = [];
-        preg_match("|bytes ([0-9]+)-[0-9]+/[0-9]|", $this->rangeHeader, $matches);
-        return $matches[1];
+        return $this->startsAt;
     }
 
-    public function endsAt()
+    public function endsAt(): int
     {
-        $matches = [];
-        preg_match("|bytes [0-9]+-([0-9]+)/[0-9]|", $this->rangeHeader, $matches);
-        return $matches[1];
+        return $this->endsAt;
     }
 
-    public function totalSize()
+    public function totalSize(): int
     {
-        $matches = [];
-        preg_match("|bytes [0-9]+-[0-9]+/([0-9]+)|", $this->rangeHeader, $matches);
-        return $matches[1];
+        return $this->totalSize;
     }
 
-    public function length()
+    public function length(): int
     {
-        return ($this->endsAt() + 1) - $this->startsAt();
+        return ($this->endsAt + 1) - $this->startsAt;
     }
 }

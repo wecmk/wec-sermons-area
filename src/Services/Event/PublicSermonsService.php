@@ -2,27 +2,22 @@
 
 namespace App\Services\Event;
 
-use Doctrine\Common\Persistence\ObjectManager;
-use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use App\Entity\Event;
+use App\Repository\EventRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
-/*
- * @author Samuel Pearce <samuel.pearce@open.ac.uk>
- */
 class PublicSermonsService
 {
-    /* @var $repository ObjectManager */
-    private $repository;
+    private readonly EventRepository $repository;
 
-    public function __construct(private readonly LoggerInterface $logger, private readonly EntityManagerInterface $em)
+    public function __construct(EntityManagerInterface $em)
     {
-        $this->repository = $this->em->getRepository(Event::class);
+        $this->repository = $em->getRepository(Event::class);
     }
 
     /**
      * Returns all public sermons
-     * @return array
+     * @return Event[]
      */
     public function all(): array
     {

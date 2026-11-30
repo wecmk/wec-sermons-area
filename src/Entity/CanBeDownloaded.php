@@ -14,5 +14,5 @@ namespace App\Entity;
  */
 interface CanBeDownloaded
 {
-    public function getFilename($extension);
+    public function getFilename(?string $extension): string;
 }

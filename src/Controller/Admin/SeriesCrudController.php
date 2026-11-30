@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Series;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\Field;
@@ -11,6 +12,9 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @extends AbstractCrudController<Series>
+ */
 #[IsGranted('ROLE_ADMIN')]
 class SeriesCrudController extends AbstractCrudController
 {
@@ -31,5 +35,12 @@ class SeriesCrudController extends AbstractCrudController
             BooleanField::new('complete'),
             BooleanField::new('isPublic'),
         ];
+    }
+
+    public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
+    {
+        $entityInstance->delete();
+        $entityManager->persist($entityInstance);
+        $entityManager->flush();
     }
 }

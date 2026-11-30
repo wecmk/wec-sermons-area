@@ -1,31 +1,69 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\EventListener;
 
 use App\Entity\Event;
-use App\Services\Google\YouTubeVideoMetadataService;
-use Psr\Log\LoggerInterface;
-use Doctrine\Persistence\Event\LifecycleEventArgs;
+use App\Message\UpdateYouTubeVideoMessage;
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
+use Doctrine\ORM\Event\PostFlushEventArgs;
+use Doctrine\ORM\Event\PostUpdateEventArgs;
+use Doctrine\ORM\Events;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
- *
- * @package App\EventListener
+ * Queues updated Events during Doctrine flush and dispatches YouTube metadata updates after flush completes.
  */
-class EventUpdateYouTubeNotifier
+#[AsEntityListener(event: Events::postUpdate, method: 'postUpdate', entity: Event::class)]
+#[AsDoctrineListener(event: Events::postFlush)]
+class EventUpdateYouTubeNotifier implements ResetInterface
 {
-    public function __construct(private readonly LoggerInterface $logger, private readonly YouTubeVideoMetadataService $youTubeVideoMetadataService)
-    {
+    /**
+     * @var array<int, int>
+     */
+    private array $pendingEventIds = [];
+
+    public function __construct(
+        private readonly MessageBusInterface $messageBus,
+    ) {
     }
 
-    public function postUpdate(Event $event, LifecycleEventArgs $args)
+    public function postUpdate(Event $event, PostUpdateEventArgs $args): void
     {
-        try {
-            if ($event->getDate()->format("U") > date('U', strtotime("10 April 2021"))) {
-                $this->logger->info("EventUpdateYouTubeNotifier notified");
-                $this->youTubeVideoMetadataService->updateVideo($event);
-            }
-        } catch (\Exception $e) {
-            $this->logger->error($e->getMessage());
+        $eventId = $event->getId();
+        if ($eventId === null || $event->isDeleted()) {
+            return;
         }
+
+        $youTubeLink = $event->getYouTubeLink();
+        if ($youTubeLink === null || trim($youTubeLink) === '') {
+            return;
+        }
+
+        if ($event->getDate()->getTimestamp() > (int) strtotime('10 April 2021')) {
+            $this->pendingEventIds[$eventId] = $eventId;
+        }
+    }
+
+    public function postFlush(PostFlushEventArgs $args): void
+    {
+        if ($this->pendingEventIds === []) {
+            return;
+        }
+
+        $eventIds = array_values($this->pendingEventIds);
+        $this->pendingEventIds = [];
+
+        foreach ($eventIds as $eventId) {
+            $this->messageBus->dispatch(new UpdateYouTubeVideoMessage($eventId));
+        }
+    }
+
+    public function reset(): void
+    {
+        $this->pendingEventIds = [];
     }
 }

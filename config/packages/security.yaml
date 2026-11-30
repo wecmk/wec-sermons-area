@@ -30,9 +30,14 @@ security:
                 provider: app_user_provider
                 login_path: login
                 check_path: login
+                enable_csrf: true
+                csrf_parameter: _csrf_token
+                csrf_token_id: authenticate
             logout:
                 path:   security_logout
                 target: sermons_home
+                enable_csrf: true
+            # Long-lived, reusable login links (signed by user id only) are intentional per project requirements.
             login_link:
                 check_route: login_check
                 signature_properties: ['id']

@@ -9,6 +9,7 @@ UsersFixture.php
 /.env.local
 /.env.local.php
 /.env.*.local
+/config/reference.php
 /public/bundles/
 /var/
 /vendor/

@@ -2,11 +2,10 @@
 
 namespace App\Command;
 
-use App\DataFixtures\AttachmentMetadataTypeFixtures;
 use App\DataFixtures\BibleBooksFixtures;
 use App\DataFixtures\UsersFixture;
 use App\DataFixtures\SeriesFixture;
-use App\DataFixtures\MessageFixture;
+use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -19,17 +18,23 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class InitCommand extends Command
 {
+    /**
+     * @var list<Fixture|null>
+     */
     private array $fixtures = [];
 
-    public function __construct(private readonly EntityManagerInterface $entityManager, AttachmentMetadataTypeFixtures $attachmentMetadataTypeFixtures, BibleBooksFixtures $bibleBooksFixtures, SeriesFixture $seriesFixture, MessageFixture $messageFixture, ?UsersFixture $usersFixture = null, ?string $name = null)
-    {
+    public function __construct(
+        private readonly EntityManagerInterface $entityManager,
+        BibleBooksFixtures $bibleBooksFixtures,
+        SeriesFixture $seriesFixture,
+        ?UsersFixture $usersFixture = null,
+        ?string $name = null
+    ) {
         parent::__construct($name);
         $this->fixtures = [
-             //$attachmentMetadataTypeFixtures, this is no longer used
-             $bibleBooksFixtures,
-             $usersFixture,
-             $seriesFixture,
-             //$messageFixture, this has old code that might need to be updated
+            $bibleBooksFixtures,
+            $usersFixture,
+            $seriesFixture,
         ];
     }
 

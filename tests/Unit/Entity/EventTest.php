@@ -61,8 +61,32 @@ final class EventTest extends TestCase
             $event->filename('.mp3')
         );
         self::assertSame(
-            '2025-03-16-AM-Romans 8:1-17-No Condemnation-Roger March-1234',
+            '2025-03-16-AM-Romans 8:1-17-No Condemnation-Roger March-1234.mp3',
             $event->getFilename('.mp3')
+        );
+    }
+
+    public function testFilenameSanitizesPathSeparatorsAndNormalizesExtension(): void
+    {
+        $event = new Event();
+        $event->setDate(new \DateTime('2025-03-16'))
+            ->setApm('PM')
+            ->setReading('John 1:14/17')
+            ->setTitle("Law / Gospel \\ Grace\r\n")
+            ->setSpeaker('Roger March')
+            ->setLegacyId('');
+
+        self::assertSame(
+            '2025-03-16-PM-John 1:14-17-Law - Gospel - Grace-Roger March.mp3',
+            $event->getFilename('mp3')
+        );
+        self::assertSame(
+            '2025-03-16 - PM - John 1:14-17 - Law - Gospel - Grace - Roger March.pdf',
+            $event->filename('pdf')
+        );
+        self::assertSame(
+            '2025-03-16-PM-John 1:14-17-Law - Gospel - Grace-Roger March',
+            $event->getFilename(null)
         );
     }
 

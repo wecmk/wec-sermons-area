@@ -2,16 +2,9 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiResource;
 use App\Repository\BibleBooksRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ApiResource(
- *     collectionOperations={"get"},
- *     itemOperations={"get"}
- *     )
- */
 #[ORM\Entity(repositoryClass: BibleBooksRepository::class)]
 class BibleBooks
 {
@@ -21,10 +14,10 @@ class BibleBooks
     private ?int $id = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 16)]
-    private ?string $book = null;
+    private string $book = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
-    private ?int $sort = null;
+    private int $sort = 0;
 
     public function getId(): ?int
     {

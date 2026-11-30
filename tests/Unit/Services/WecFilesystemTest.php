@@ -51,4 +51,19 @@ final class WecFilesystemTest extends TestCase
         $this->filesystem->remove($fileId);
         self::assertFileDoesNotExist($this->filesystem->getFilePath($fileId));
     }
+
+    public function testGetFilePathRejectsPathTraversal(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->filesystem->getFilePath('../etc/passwd');
+    }
+
+    public function testHashIsValidReturnsFalseForEmptyOrMissingFile(): void
+    {
+        self::assertFalse($this->filesystem->hashIsValid('missing-file', 'abc', 'sha512'));
+
+        $fileId = 'hash-test-uuid';
+        $this->filesystem->touch($fileId);
+        self::assertFalse($this->filesystem->hashIsValid($fileId, '', 'sha512'));
+    }
 }
