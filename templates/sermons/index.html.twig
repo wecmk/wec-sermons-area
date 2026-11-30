@@ -184,18 +184,19 @@
         </table>
 
         {% if enablePagination is defined and enablePagination %}
+            {% set paginationRouteParams = searchQuery is defined and searchQuery != '' ? {q: searchQuery} : {} %}
             <nav aria-label="Page navigation example">
                 {% if maxPages > 1 %}
                     <ul class="pagination">
                         {% set isDisabled = thisPage == 1 ? 'disabled' %}
                         <li class="page-item {{ isDisabled }}">
-                            <a class="page-link {{ isDisabled }}" href="{{ path(app.request.attributes.get('_route'), {page: 1}) }}" class="page-link">
+                            <a class="page-link {{ isDisabled }}" href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: 1})) }}" class="page-link">
                                 <span>First</span>
                             </a>
                         </li>
 
                         <li class="page-item {{ isDisabled }}">
-                            <a class="page-link" href="{{ path(app.request.attributes.get('_route'), {page: thisPage-1 < 1 ? 1 : thisPage-1}) }}" aria-label="Previous">
+                            <a class="page-link" href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: thisPage-1 < 1 ? 1 : thisPage-1})) }}" aria-label="Previous">
                                 <span aria-hidden="true">&laquo;</span>
                                 <span class="visually-hidden">Previous</span>
                             </a>
@@ -207,7 +208,7 @@
                             {% set active = isCurrentPage ? 'active' : '' %}
                             {% set disabledObject = isCurrentPage ? 'span' : 'a' %}
                             <li class='page-item {{ active }}' >
-                                <{{ disabledObject }} href="{{ path(app.request.attributes.get('_route'), {page: i}) }}" class="page-link">{{ i }}</{{ disabledObject }}>
+                                <{{ disabledObject }} href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: i})) }}" class="page-link">{{ i }}</{{ disabledObject }}>
                                 {% if isCurrentPage %}
                                     <span class="visually-hidden">(current)</span>
                                 {% endif %}
@@ -215,11 +216,11 @@
                         {% endfor %}
 
                         <li {{ thisPage == maxPages ? 'class="page-item disabled"' }}>
-                            <a href="{{ path(app.request.attributes.get('_route'), {page: thisPage+1 <= maxPages ? thisPage+1 : thisPage}) }}" class="page-link">»</a>
+                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: thisPage+1 <= maxPages ? thisPage+1 : thisPage})) }}" class="page-link">»</a>
                         </li>
 
                         <li {{ thisPage == maxPages ? 'class="page-item disabled"' }}>
-                            <a href="{{ path(app.request.attributes.get('_route'), {page: maxPagesToDisplay}) }}" class="page-link">
+                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: maxPagesToDisplay})) }}" class="page-link">
                                 <span>Last</span>
                             </a>
                         </li>

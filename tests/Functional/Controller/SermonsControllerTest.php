@@ -161,4 +161,90 @@ final class SermonsControllerTest extends DatabaseWebTestCase
         $this->client->request('GET', '/series/not-a-valid-uuid');
         self::assertResponseStatusCodeSame(404);
     }
+
+    public function testSearchOrdersNewestFirstAndPaginatesWithQueryPreserved(): void
+    {
+        $user = $this->createUser('member1');
+        $primarySeries = $this->createSeries('Psalms');
+        $secondarySeries = $this->createSeries('Evening Ministry');
+
+        for ($i = 1; $i <= 18; ++$i) {
+            $event = $this->createEvent(
+                date: new \DateTime(sprintf('2025-03-%02d', $i)),
+                apm: 'PM',
+                title: sprintf('Psalm Study %02d', $i),
+                reading: sprintf('Psalm %d', $i),
+                speaker: 'Roger March',
+                series: $primarySeries
+            );
+            $event->addSeries($secondarySeries);
+        }
+        $this->em->flush();
+
+        $this->client->loginUser($user);
+
+        // Page 1 returns 16 newest matching results in DESC date order and preserves all series on each event
+        $crawler = $this->client->request('GET', '/?q=Psalm%20Study');
+        self::assertResponseIsSuccessful();
+        self::assertCount(16, $crawler->filter('#myTable tbody tr'));
+        $page1Html = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Psalm Study 18', $page1Html);
+        self::assertStringNotContainsString('Psalm Study 01', $page1Html);
+        self::assertStringContainsString('Evening Ministry', $page1Html);
+        self::assertStringContainsString('q=Psalm', $page1Html);
+
+        // Page 2 returns the remaining 2 oldest matching results
+        $crawler = $this->client->request('GET', '/?q=Psalm%20Study&page=2');
+        self::assertResponseIsSuccessful();
+        self::assertCount(2, $crawler->filter('#myTable tbody tr'));
+        self::assertStringContainsString('Psalm Study 01', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testSermonsListingsAvoidNPlusOneQueriesAndRedundantSeriesLookups(): void
+    {
+        $user = $this->createUser('member1');
+        $seriesA = $this->createSeries('Ephesians');
+        $seriesB = $this->createSeries('Visiting Speakers');
+        $audioType = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $notesType = $this->createAttachmentType('sermon-notes', 'Notes', true);
+
+        for ($i = 1; $i <= 12; ++$i) {
+            $event = $this->createEvent(
+                date: new \DateTime(sprintf('2025-04-%02d', $i)),
+                title: sprintf('Grace Message %02d', $i),
+                series: $seriesA
+            );
+            $this->createAttachment($event, $audioType, 'audio-' . $i, isPublic: true, complete: true);
+            $this->createAttachment($event, $notesType, 'notes-' . $i, isPublic: true, complete: true, mimeType: 'application/pdf', extension: '.pdf');
+        }
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+        /** @var \Symfony\Contracts\Service\ResetInterface $servicesResetter */
+        $servicesResetter = static::getContainer()->get('services_resetter');
+        $servicesResetter->reset();
+        $this->client->enableProfiler();
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+
+        $profile = $this->client->getProfile();
+        self::assertNotNull($profile);
+        /** @var \Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector $dbCollector */
+        $dbCollector = $profile->getCollector('db');
+        // With 12 sermons * (series + 2 attachments + types), N+1 would fire >30 queries; eager joins keep total <= 6
+        self::assertLessThanOrEqual(6, $dbCollector->getQueryCount());
+
+        // /listofseries must not issue extra Visiting Speaker(s) SELECT queries
+        $this->client->enableProfiler();
+        $this->client->request('GET', '/listofseries');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Visiting Speakers', (string) $this->client->getResponse()->getContent());
+
+        $seriesProfile = $this->client->getProfile();
+        self::assertNotNull($seriesProfile);
+        /** @var \Doctrine\Bundle\DoctrineBundle\DataCollector\DoctrineDataCollector $seriesDbCollector */
+        $seriesDbCollector = $seriesProfile->getCollector('db');
+        // Only user reload + bible_books + series findAll (<= 3 queries)
+        self::assertLessThanOrEqual(3, $seriesDbCollector->getQueryCount());
+    }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\Series;
@@ -21,7 +23,7 @@ class SermonsController extends AbstractController
 
     public function __construct(
         private readonly BooksService $booksService,
-        private readonly SeriesRepository $seriesRepository
+        private readonly SeriesRepository $seriesRepository,
     ) {
     }
 
@@ -34,33 +36,27 @@ class SermonsController extends AbstractController
         $searchQuery = trim((string) $request->query->get('q', ''));
         $searchQuery = ($searchQuery === '') ? $this->searchAllQuery : $searchQuery;
 
-        if ($searchQuery === $this->searchAllQuery) {
-            $results = $search->findAllWithPagination($page, $limit);
-            $resultsCount = (int) $search->searchMaxPagesItems();
+        $isSearchAll = $searchQuery === $this->searchAllQuery;
+        $results = $isSearchAll
+            ? $search->findAllWithPagination($page, $limit)
+            : $search->search($searchQuery, $page, $limit);
 
-            $searchQueryDisplay = ($searchQuery === '*') ? '' : $searchQuery;
+        $resultsCount = count($results);
+        $searchQueryDisplay = $isSearchAll ? '' : $searchQuery;
 
-            $startPages = ($page - 10) > 0 ? $page - 10 : 1;
-            $maxPages = max(1, (int) ceil($resultsCount / $limit));
-            $maxPagesToDisplay = $maxPages > $page + 10 ? $page + 10 : $maxPages;
-
-            return $this->render('sermons/index.html.twig', [
-                'results' => $results,
-                'enablePagination' => true,
-                'searchQuery' => $searchQueryDisplay,
-                'startPages' => $startPages,
-                'maxPages' => $maxPagesToDisplay,
-                'maxPagesToDisplay' => $maxPages,
-                'thisPage' => $page,
-            ]);
-        }
-
-        $results = $search->search($searchQuery);
+        $startPages = ($page - 10) > 0 ? $page - 10 : 1;
+        $maxPages = max(1, (int) ceil($resultsCount / $limit));
+        $maxPagesToDisplay = $maxPages > $page + 10 ? $page + 10 : $maxPages;
 
         return $this->render('sermons/index.html.twig', [
             'results' => $results,
-            'searchQuery' => $searchQuery,
-            'showReset' => true,
+            'enablePagination' => true,
+            'searchQuery' => $searchQueryDisplay,
+            'showReset' => !$isSearchAll,
+            'startPages' => $startPages,
+            'maxPages' => $maxPagesToDisplay,
+            'maxPagesToDisplay' => $maxPages,
+            'thisPage' => $page,
         ]);
     }
 
@@ -79,7 +75,7 @@ class SermonsController extends AbstractController
         }
 
         return $this->render('sermons/index.html.twig', [
-            'results' => $search->searchBySeriesUuid($parsedUuid),
+            'results' => $search->searchBySeriesEntity($series),
             'series' => $series,
             'searchQuery' => '',
         ]);
@@ -97,26 +93,35 @@ class SermonsController extends AbstractController
     #[Route(path: '/listofseries', name: 'list_series')]
     public function ListOfSeries(): Response
     {
-        $books = $this->booksService->asBibleNameArray();
+        $bibleBookLookup = array_flip($this->booksService->asBibleNameArray());
         $allSeries = $this->seriesRepository->findAll();
         $seriesFromBibleBooks = [];
         $seriesOther = [];
+        $visitingSpeakerSingular = null;
+        $visitingSpeakerPlural = null;
+
         foreach ($allSeries as $series) {
-            if (in_array($series->getName(), $books, true)) {
+            $name = (string) $series->getName();
+            if (isset($bibleBookLookup[$name])) {
                 $seriesFromBibleBooks[] = $series;
             } else {
                 $seriesOther[] = $series;
             }
+
+            if ($name === 'Visiting Speaker' && $visitingSpeakerSingular === null) {
+                $visitingSpeakerSingular = $series;
+            } elseif ($name === 'Visiting Speakers' && $visitingSpeakerPlural === null) {
+                $visitingSpeakerPlural = $series;
+            }
         }
-        usort($seriesFromBibleBooks, fn (Series $a, Series $b) => (string) $a->getName() <=> (string) $b->getName());
-        usort($seriesOther, fn (Series $a, Series $b) => (string) $a->getName() <=> (string) $b->getName());
-        $visitingSpeakerSeries = $this->seriesRepository->findOneBy(['name' => 'Visiting Speaker'])
-            ?? $this->seriesRepository->findOneBy(['name' => 'Visiting Speakers']);
+
+        usort($seriesFromBibleBooks, static fn (Series $a, Series $b): int => (string) $a->getName() <=> (string) $b->getName());
+        usort($seriesOther, static fn (Series $a, Series $b): int => (string) $a->getName() <=> (string) $b->getName());
 
         return $this->render('sermons/list_of_series.html.twig', [
             'books' => $seriesFromBibleBooks,
             'seriesList' => $seriesOther,
-            'visitingSpeakerSeries' => $visitingSpeakerSeries,
+            'visitingSpeakerSeries' => $visitingSpeakerSingular ?? $visitingSpeakerPlural,
             'searchQuery' => '',
         ]);
     }
