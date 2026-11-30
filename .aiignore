@@ -1,0 +1,34 @@
+# Exclude generated, vendored, secret, and binary files from AI indexing/context
+
+# Dependencies & caches
+vendor/
+var/
+.phpunit.cache/
+.php_cs.cache
+node_modules/
+
+# Lockfiles (high token volume, low signal)
+composer.lock
+symfony.lock
+
+# Compiled / vendored frontend assets
+public/assets/
+public/bundles/
+assets/vendor/
+
+# Local environment overrides & private decryption keys
+.env.local
+.env.*.local
+config/secrets/**/dev.decrypt.private.php
+config/secrets/**/prod.decrypt.private.php
+src/DataFixtures/UsersFixture.php
+
+# IDE & VCS metadata
+.git/
+.idea/
+
+# Binary media & static images
+public/media/
+public/*.png
+public/*.ico
+assets/images/*.png
