@@ -31,4 +31,23 @@ final class ApiControllerTest extends DatabaseWebTestCase
         self::assertSame('https://youtube.com/live/nextAm789', $member['nextWeekAm']);
         self::assertSame('https://youtube.com/live/nextPm012', $member['nextWeekPm']);
     }
+
+    public function testYouTubeLiveServicesProperlyEscapesQuotesAndBackslashes(): void
+    {
+        $lastSunday = new \DateTime('Last Sunday');
+        $trickyLink = 'https://youtube.com/watch?v=abc"def\\ghi';
+
+        $this->createEvent(date: $lastSunday, apm: 'AM', youTubeLink: $trickyLink);
+
+        $this->client->request('GET', '/api/you_tube_live_services');
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+
+        $member = $data['hydra:member'][0];
+        self::assertSame($trickyLink, $member['lastWeekAm']);
+        self::assertSame('', $member['lastWeekPm']);
+        self::assertSame('', $member['nextWeekAm']);
+        self::assertSame('', $member['nextWeekPm']);
+    }
 }
