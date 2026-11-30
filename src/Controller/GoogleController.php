@@ -8,6 +8,8 @@ use App\Services\Google\YouTubeVideoMetadataService;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\Provider\GoogleClient;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
+use League\OAuth2\Client\Provider\GoogleUser;
+use League\OAuth2\Client\Provider\ResourceOwnerInterface;
 use League\OAuth2\Client\Token\AccessToken;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -44,7 +46,9 @@ class GoogleController extends AbstractController
     public function connectCheck(
         LoggerInterface $logger,
         ClientRegistry $clientRegistry,
-        GoogleCredentials $googleCredentials
+        GoogleCredentials $googleCredentials,
+        ?string $oauthGoogleAllowedSub = null,
+        ?string $oauthGoogleAllowedEmail = null
     ): RedirectResponse {
         /** @var GoogleClient $client */
         $client = $clientRegistry->getClient('google_main');
@@ -60,11 +64,7 @@ class GoogleController extends AbstractController
             $accessTokenObj = new AccessToken($obj);
             $user = $client->fetchUserFromToken($accessTokenObj);
 
-            if ($user->getName() !== 'Wolverton Evangelical Church') {
-                throw new \RuntimeException(
-                    "Google Account User not expected (expected 'Wolverton Evangelical Church', got '" . $user->getName() . "')"
-                );
-            }
+            $this->assertAllowedGoogleAccount($user, $oauthGoogleAllowedSub, $oauthGoogleAllowedEmail, $logger);
 
             $googleCredentials->setAccessToken($accessToken, false);
             if ($refreshToken !== null && $refreshToken !== '') {
@@ -78,6 +78,53 @@ class GoogleController extends AbstractController
         }
 
         return $this->redirectToRoute('sermons_home');
+    }
+
+    private function assertAllowedGoogleAccount(
+        ResourceOwnerInterface $user,
+        ?string $oauthGoogleAllowedSub,
+        ?string $oauthGoogleAllowedEmail,
+        LoggerInterface $logger
+    ): void {
+        $allowedSub = trim((string) $oauthGoogleAllowedSub);
+        $allowedEmail = trim((string) $oauthGoogleAllowedEmail);
+
+        $userId = trim((string) $user->getId());
+        $userEmail = $user instanceof GoogleUser ? trim((string) $user->getEmail()) : '';
+        $emailVerified = $user instanceof GoogleUser && $user->getEmailVerified() === true;
+
+        if ($allowedSub === '' && $allowedEmail === '') {
+            $logger->error('Google OAuth account validation failed: neither OAUTH_GOOGLE_ALLOWED_SUB nor OAUTH_GOOGLE_ALLOWED_EMAIL is configured.', [
+                'google_sub' => $userId,
+                'google_email' => $userEmail,
+            ]);
+
+            throw new \RuntimeException(
+                'Google OAuth allowed account is not configured (set OAUTH_GOOGLE_ALLOWED_SUB or OAUTH_GOOGLE_ALLOWED_EMAIL).'
+            );
+        }
+
+        $subMatches = $allowedSub !== '' && $userId !== '' && hash_equals($allowedSub, $userId);
+        $emailMatches = $allowedEmail !== ''
+            && $userEmail !== ''
+            && $emailVerified
+            && hash_equals(strtolower($allowedEmail), strtolower($userEmail));
+
+        if (!$subMatches && !$emailMatches) {
+            $logger->warning('Google OAuth account did not match configured allowed sub/email.', [
+                'google_sub' => $userId,
+                'google_email' => $userEmail,
+                'email_verified' => $emailVerified,
+            ]);
+
+            throw new \RuntimeException(
+                sprintf(
+                    "Google Account User not expected (got sub '%s', email '%s')",
+                    $userId,
+                    $userEmail
+                )
+            );
+        }
     }
 
     #[Route(path: '/youtube/{id}', name: 'youtube')]

@@ -18,6 +18,8 @@ services:
             $mail_to_address: '%env(resolve:DEFAULT_TO_ADDRESS)%'
             $OAUTH_GOOGLE_CLIENT_ID: '%env(resolve:OAUTH_GOOGLE_CLIENT_ID)%'
             $OAUTH_GOOGLE_CLIENT_SECRET: '%env(resolve:OAUTH_GOOGLE_CLIENT_SECRET)%'
+            $oauthGoogleAllowedSub: '%env(default::OAUTH_GOOGLE_ALLOWED_SUB)%'
+            $oauthGoogleAllowedEmail: '%env(default::OAUTH_GOOGLE_ALLOWED_EMAIL)%'
 
 
     # makes classes in src/ available to be used as services
