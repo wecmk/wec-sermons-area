@@ -21,6 +21,52 @@ final class AttachmentControllerTest extends DatabaseWebTestCase
         self::assertResponseIsSuccessful();
         $disposition = (string) $this->client->getResponse()->headers->get('Content-Disposition');
         self::assertStringStartsWith('attachment;', $disposition);
+        self::assertStringContainsString('.mp3', $disposition);
+    }
+
+    public function testDownloadAttachmentWithSlashesInTitleAndReadingSucceeds(): void
+    {
+        $user = $this->createUser('member1');
+        $event = $this->createEvent(title: 'Either/Or \\ Grace', reading: 'Romans 3/4', speaker: 'Roger March');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'fake-mp3-bytes', isPublic: true, complete: true);
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/attachment/' . $attachment->getUuid()->toString());
+
+        self::assertResponseIsSuccessful();
+        $disposition = (string) $this->client->getResponse()->headers->get('Content-Disposition');
+        self::assertStringContainsString('Either-Or - Grace', $disposition);
+        self::assertStringContainsString('.mp3', $disposition);
+    }
+
+    public function testDeletingAttachmentMetadataRemovesPhysicalFileAndSoftDeletedEventBlocksDownload(): void
+    {
+        $user = $this->createUser('member1');
+        $event = $this->createEvent(title: 'Temporary Sermon');
+        $type = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $attachment = $this->createAttachment($event, $type, 'fake-mp3-bytes', isPublic: true, complete: true);
+        $uuid = $attachment->getUuid()->toString();
+        $filePath = $this->testMediaDir . DIRECTORY_SEPARATOR . $uuid;
+        self::assertFileExists($filePath);
+
+        // Soft-deleting the parent Event blocks downloads with 403 while keeping the file on disk
+        $event->delete();
+        $this->em->flush();
+        $this->em->clear();
+
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/attachment/' . $uuid);
+        self::assertResponseStatusCodeSame(403);
+        self::assertFileExists($filePath);
+
+        // Removing AttachmentMetadata triggers AttachmentMetadataDeletedNotifier and removes the file
+        $managedAttachment = $this->em->getRepository(\App\Entity\AttachmentMetadata::class)->findOneBy(['uuid' => $uuid]);
+        self::assertNotNull($managedAttachment);
+        $this->em->remove($managedAttachment);
+        $this->em->flush();
+
+        self::assertFileDoesNotExist($filePath);
     }
 
     public function testStreamAttachmentUsesInlineDisposition(): void
@@ -53,6 +99,11 @@ final class AttachmentControllerTest extends DatabaseWebTestCase
         $this->client->request('GET', '/attachment/' . $privateAttachment->getUuid()->toString());
         self::assertResponseStatusCodeSame(403);
 
+        $this->client->request('GET', '/attachment/' . $incompleteAttachment->getUuid()->toString());
+        self::assertResponseStatusCodeSame(403);
+
+        // Remove underlying physical file: authorization must still fail with 403 before touching disk
+        @unlink($this->testMediaDir . DIRECTORY_SEPARATOR . $incompleteAttachment->getUuid()->toString());
         $this->client->request('GET', '/attachment/' . $incompleteAttachment->getUuid()->toString());
         self::assertResponseStatusCodeSame(403);
     }

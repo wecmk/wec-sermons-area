@@ -133,13 +133,43 @@ class FilesystemService
      *
      * @return BinaryFileResponse
      */
-    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true)
+    public function generateBinaryFileResponse(UuidInterface $uuid, int $status = 200, array $headers = [], bool $public = true, ?string $contentDisposition = null, bool $autoEtag = false, bool $autoLastModified = true): BinaryFileResponse
     {
-        $fileMetadata = $this->getFileMetadata($uuid);
-        if ($fileMetadata->getIsPublic()) {
-            return new BinaryFileResponse($this->filesystem->getFilePath($uuid->toString()), $status, $headers, $public, $contentDisposition, $autoEtag, $autoLastModified);
-        } else {
-            throw new AccessDeniedException("This file is not publicly accessible");
+        return $this->generateBinaryFileResponseForMetadata(
+            $this->getFileMetadata($uuid),
+            $status,
+            $headers,
+            $public,
+            $contentDisposition,
+            $autoEtag,
+            $autoLastModified
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $headers
+     */
+    public function generateBinaryFileResponseForMetadata(
+        AttachmentMetadata $fileMetadata,
+        int $status = 200,
+        array $headers = [],
+        bool $public = true,
+        ?string $contentDisposition = null,
+        bool $autoEtag = false,
+        bool $autoLastModified = true
+    ): BinaryFileResponse {
+        if (!$fileMetadata->isDownloadable()) {
+            throw new AccessDeniedException('This file is not publicly accessible');
         }
+
+        return new BinaryFileResponse(
+            $this->filesystem->getFilePath($fileMetadata->getUuid()->toString()),
+            $status,
+            $headers,
+            $public,
+            $contentDisposition,
+            $autoEtag,
+            $autoLastModified
+        );
     }
 }
