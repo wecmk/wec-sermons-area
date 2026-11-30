@@ -2,96 +2,47 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiProperty;
+use App\Entity\Traits\TimestampableTrait;
 use App\Repository\AttachmentMetadataRepository;
-use ApiPlatform\Core\Annotation\ApiResource;
 use Doctrine\ORM\Mapping as ORM;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
-use App\Entity\Traits\TimestampableTrait;
-use Doctrine\ORM\Id\UuidGenerator;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
-* @ApiResource(
-*     shortName="attachment_metadata",
-*     collectionOperations={"get","post"},
-*     itemOperations={
-*          "get",
-*          "put",
-*          "delete",
-*          "get_binary"={
-*              "method"="PUT",
-*              "path"="/attachment_metadatas/{id}/binary",
-*              "controller"="ApiFilesResumableRestController::class",
-*              "openapi_context"= {
-*                  "summary" = "Uploads [part of a] binary files",
-*                  "description" = "Upload part of a binary file. The body contains raw binary data. The binary data is defined by the Content-Range. Input can be partial. The last byte must be submitted last otherwise the hash will not match and a 400 status will be returned. Use the Content-Range to define which chunk of data was submitted",
-*                  "requestBody" = {
-*                      "content" = {
-*                          "application/octet-stream"={
-                               "schema" = {
-*                                  "type" = "object"
-*                              }
-*                          }
-*                      }
-*                  },
-*                  "responses" = {
-*                      "201" = {
-*                          "description" = "The file was uploaded successfully"
-*                      },
-*                      "308" = {
-*                          "description" = "The uploaded file is incomplete. Continue to upload more data"
-*                      },
-*                      "400" = {
-*                          "description" = "You send the last chunk of data, but the hash did not match. Please retry"
-*                      }
-*                  }
-*              }
-*          }
-*     },
-* )
-*/
 #[ORM\Entity(repositoryClass: AttachmentMetadataRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class AttachmentMetadata
 {
     use TimestampableTrait;
 
-    /**
-     * @ApiProperty(identifier=false)
-     */
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     private int $id;
 
-    /**
-     * @ApiProperty(identifier=true)
-     */
     #[ORM\Column(type: 'uuid', unique: true)]
     #[SerializedName('id')]
     #[Groups(['user:write'])]
     private UuidInterface $uuid;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $mimeType = null;
+    private string $mimeType = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 10)]
-    private ?string $extension = null;
+    private string $extension = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $contentLength = null;
+    private string $contentLength = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
-    private ?bool $complete = false;
+    private bool $complete = false;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 128)]
     private string $hash = "";
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 10)]
-    private ?string $hashAlgo = "sha512";
+    private string $hashAlgo = "sha512";
 
     #[ORM\ManyToOne(targetEntity: \App\Entity\Event::class, inversedBy: 'attachmentMetadata')]
     private ?Event $event = null;
@@ -161,7 +112,7 @@ class AttachmentMetadata
         return $this;
     }
 
-    public function getHash()
+    public function getHash(): string
     {
         return $this->hash;
     }

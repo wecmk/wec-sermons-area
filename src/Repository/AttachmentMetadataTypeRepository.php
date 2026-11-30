@@ -7,10 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method AttachmentMetadataType|null find($id, $lockMode = null, $lockVersion = null)
- * @method AttachmentMetadataType|null findOneBy(array $criteria, array $orderBy = null)
- * @method AttachmentMetadataType[]    findAll()
- * @method AttachmentMetadataType[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<AttachmentMetadataType>
  */
 class AttachmentMetadataTypeRepository extends ServiceEntityRepository
 {

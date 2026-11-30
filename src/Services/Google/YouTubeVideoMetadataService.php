@@ -3,12 +3,9 @@
 namespace App\Services\Google;
 
 use App\Entity\Event;
-use Google\Service\YouTube;
-use Google\Service\YouTube\LiveBroadcast;
 use Google_Client;
 use Google_Service_YouTube;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 class YouTubeVideoMetadataService
 {
@@ -18,7 +15,6 @@ class YouTubeVideoMetadataService
 
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly RouterInterface $router,
         private readonly GoogleCredentials $googleCredentials,
         private readonly string $OAUTH_GOOGLE_CLIENT_ID,
         private readonly string $OAUTH_GOOGLE_CLIENT_SECRET,
@@ -61,10 +57,8 @@ class YouTubeVideoMetadataService
 
         $tokenResponse = $this->client->fetchAccessTokenWithRefreshToken($refreshToken);
 
-        if (!is_array($tokenResponse) || isset($tokenResponse['error']) || empty($tokenResponse['access_token'])) {
-            $errorDetail = is_array($tokenResponse)
-                ? (string) ($tokenResponse['error_description'] ?? $tokenResponse['error'] ?? 'Unknown OAuth2 refresh error')
-                : 'Invalid OAuth2 refresh response';
+        if (isset($tokenResponse['error']) || empty($tokenResponse['access_token'])) {
+            $errorDetail = (string) ($tokenResponse['error_description'] ?? $tokenResponse['error'] ?? 'Unknown OAuth2 refresh error');
             $this->logger->error('Failed to refresh Google OAuth2 token: ' . $errorDetail);
 
             return false;
@@ -151,7 +145,7 @@ class YouTubeVideoMetadataService
         return null;
     }
 
-    public function updateVideo(Event $event)
+    public function updateVideo(Event $event): ?\Google_Service_YouTube_Video
     {
         $videoId = $this->extractVideoId($event->getYouTubeLink());
         if ($videoId === null) {
@@ -207,42 +201,5 @@ class YouTubeVideoMetadataService
         }
 
         return $video;
-    }
-
-    public function createLiveBroadcast(Event $event): ?string
-    {
-        $videoId = $this->extractVideoId($event->getYouTubeLink());
-        if ($videoId === null) {
-            return null;
-        }
-
-        $youtube = $this->googleServiceYouTube();
-
-        $listResponse = $youtube->videos->listVideos(
-            'snippet,status',
-            ['id' => $videoId]
-        );
-        $this->logger->debug('Searched for videos. Count of videos: ' . $listResponse->count());
-
-        $liveBroadcast = new LiveBroadcast();
-        $liveBroadcastSnippet = new YouTube\LiveBroadcastSnippet();
-        $startDateTime = new \DateTime('2021-10-03 23:21:46');
-        $liveBroadcastSnippet->setScheduledStartTime($startDateTime->format(\DateTimeInterface::ATOM));
-        $liveBroadcastSnippet->setTitle($event->getDate()->format('l j M Y ') . ' | ');
-        $liveBroadcast->setSnippet($liveBroadcastSnippet);
-
-        $contentDetails = new YouTube\LiveBroadcastContentDetails();
-        $contentDetails->setEnableDvr(true);
-        $contentDetails->setEnableAutoStart(false);
-        $contentDetails->setEnableAutoStop(false);
-        $liveBroadcast->setContentDetails($contentDetails);
-
-        $status = new YouTube\LiveBroadcastStatus();
-        $status->setPrivacyStatus('unlisted');
-        $liveBroadcast->setStatus($status);
-
-        $result = $youtube->liveBroadcasts->insert('snippet,contentDetails,status', $liveBroadcast);
-
-        return $result->getId();
     }
 }

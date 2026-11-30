@@ -1,14 +1,15 @@
 {
+    "name": "wecmk/wec-sermons-area",
+    "description": "WEC Members sermon archive and media management application",
     "type": "project",
     "license": "mit",
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
         "doctrine/doctrine-bundle": "^2.12",
-        "doctrine/doctrine-fixtures-bundle": "^3.4|^4.0",
         "doctrine/doctrine-migrations-bundle": "^3.0",
         "doctrine/orm": "^2.18|^3.0",
         "easycorp/easyadmin-bundle": "^4",
@@ -61,7 +62,7 @@
         },
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.2.4"
+            "php": "8.4.99"
         },
         "preferred-install": {
             "*": "dist"
@@ -122,6 +123,7 @@
         ]
     },
     "require-dev": {
+        "doctrine/doctrine-fixtures-bundle": "^3.4|^4.0",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-doctrine": "^2.0",

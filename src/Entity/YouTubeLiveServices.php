@@ -2,29 +2,24 @@
 
 namespace App\Entity;
 
-use Doctrine\ORM\Mapping as ORM;
-
 class YouTubeLiveServices
 {
-    private $id;
+    private ?int $id = null;
 
-    private $nextWeekAm;
+    private ?string $nextWeekAm = null;
 
-    private $nextWeekPm;
+    private ?string $nextWeekPm = null;
 
-    private $lastWeekAm;
+    private ?string $lastWeekAm = null;
 
-    private $lastWeekPm;
+    private ?string $lastWeekPm = null;
 
-    public function setId(int $id)
+    public function setId(int $id): void
     {
         $this->id = $id;
     }
 
-    /**
-     * @ApiProperty(identifier=true)
-     */
-    public function getId()
+    public function getId(): ?int
     {
         return $this->id;
     }

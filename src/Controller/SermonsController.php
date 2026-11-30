@@ -125,12 +125,4 @@ class SermonsController extends AbstractController
             'searchQuery' => '',
         ]);
     }
-
-    public function convert_smart_quotes(string $string): string
-    {
-        $search = [chr(145), chr(146), chr(147), chr(148), chr(151)];
-        $replace = ["'", "'", '"', '"', '-'];
-
-        return str_replace($search, $replace, $string);
-    }
 }

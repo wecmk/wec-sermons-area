@@ -6,13 +6,13 @@ use Doctrine\ORM\Mapping as ORM;
 
 class UploadedContent
 {
-    /** @var UploadedContentRange $uploadedContentRange */
-    private $uploadedContentRange;
+    private UploadedContentRange $uploadedContentRange;
 
     /**
+     * @param UploadedContentRange|string $uploadedContentRange
      * @param resource|string $content
      */
-    public function __construct($uploadedContentRange, private $content)
+    public function __construct(UploadedContentRange|string $uploadedContentRange, private $content)
     {
         if ($uploadedContentRange instanceof UploadedContentRange) {
             $this->uploadedContentRange = $uploadedContentRange;

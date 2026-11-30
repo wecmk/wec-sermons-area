@@ -3,12 +3,8 @@
 namespace App\Services\Filesystem;
 
 use App\Entity\AttachmentMetadata;
-use App\Entity\AttachmentMetadataType;
-use App\Entity\Event;
 use App\Entity\UploadedContent;
-use Doctrine\Common\Persistence\ObjectManager;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
@@ -23,17 +19,10 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 class FilesystemService
 {
-    private $paramRootPath = "fileRootPath";
-
-    /* @var $repository ObjectManager */
-    private $repository;
-
-    /**
-     * @param string $fileRootPath
-     */
-    public function __construct(private readonly LoggerInterface $logger, private readonly EntityManagerInterface $em, private readonly WecFilesystem $filesystem, private $fileRootPath)
-    {
-        $this->repository = $this->em->getRepository(AttachmentMetadata::class);
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly WecFilesystem $filesystem
+    ) {
     }
 
     /**
@@ -62,7 +51,7 @@ class FilesystemService
 
         return $this->filesystem->writeContentToFile(
             $fileMetadata->getUuid(),
-            $uploadedContent->getContent(),
+            (string) $uploadedContent->getContent(),
             $uploadedContent->getUploadedContentRange()->startsAt(),
             $uploadedContent->getUploadedContentRange()->length()
         );
@@ -73,7 +62,7 @@ class FilesystemService
      * @param UuidInterface $id
      * @return AttachmentMetadata check attachmentMetadata->getComplete() to validate if upload was successful
      */
-    public function completeAndValidateUpload(UuidInterface $id)
+    public function completeAndValidateUpload(UuidInterface $id): AttachmentMetadata
     {
         $fileMetadata = $this->getFileMetadata($id);
         $isValid = $this->hashIsValidFromAttachmentMetadata($fileMetadata);
@@ -85,18 +74,18 @@ class FilesystemService
         return $fileMetadata;
     }
 
-    public function hashIsValid(UuidInterface $id)
+    public function hashIsValid(UuidInterface $id): bool
     {
         $fileMetadata = $this->getFileMetadata($id);
         return $this->hashIsValidFromAttachmentMetadata($fileMetadata);
     }
 
-    private function hashIsValidFromAttachmentMetadata(AttachmentMetadata $fileMetadata)
+    private function hashIsValidFromAttachmentMetadata(AttachmentMetadata $fileMetadata): bool
     {
         return $this->filesystem->hashIsValid(
             $fileMetadata->getUuid(),
             $fileMetadata->getHash(),
-            $fileMetadata->getHashAlgo()
+            (string) $fileMetadata->getHashAlgo()
         );
     }
 
@@ -116,20 +105,19 @@ class FilesystemService
         return $result;
     }
 
-    public function getFileSize(UuidInterface $uuid)
+    public function getFileSize(UuidInterface $uuid): int|false
     {
         return $this->filesystem->size($uuid->toString());
     }
 
     /**
-     * @param int                 $id               The Uuid of the file to serve
+     * @param UuidInterface       $uuid               The Uuid of the file to serve
      * @param int                 $status             The response status code
-     * @param array               $headers            An array of response headers
+     * @param array<string, mixed> $headers           An array of response headers
      * @param bool                $public             Files are public by default
      * @param string|null         $contentDisposition The type of Content-Disposition to set automatically with the filename
      * @param bool                $autoEtag           Whether the ETag header should be automatically set
      * @param bool                $autoLastModified   Whether the Last-Modified header should be automatically set
-     *
      *
      * @return BinaryFileResponse
      */

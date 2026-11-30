@@ -86,16 +86,17 @@ ssh-keygen -t ed25519 -C "github-actions-wec-members" -f ~/.ssh/wec_members_depl
 
 ## Step 3 — Switch from Apache `mod_php` to Nginx + PHP-FPM
 
-Run as `root` on the VPS:
+Run as `root` on the VPS (add `ppa:ondrej/php` first on Ubuntu 22.04 if PHP 8.4 packages are not yet configured):
 
 ```bash
+add-apt-repository -y ppa:ondrej/php
 apt update
-apt install -y nginx php8.1-fpm rsync
+apt install -y nginx php8.4-fpm php8.4-{cli,ctype,curl,gd,iconv,intl,mbstring,mysql,opcache,sodium,xml,zip} rsync
 ```
 
 1. Copy the PHP-FPM pool config (`server-setup/php-fpm/members.wecmk.org.conf`) to:
-   `/etc/php/8.1/fpm/pool.d/members.wecmk.org.conf`
-   (Optional: disable the default `www.conf` pool if no other sites use it to save RAM: `mv /etc/php/8.1/fpm/pool.d/www.conf /etc/php/8.1/fpm/pool.d/www.conf.disabled`)
+   `/etc/php/8.4/fpm/pool.d/members.wecmk.org.conf`
+   (Optional: disable the default `www.conf` pool if no other sites use it to save RAM: `mv /etc/php/8.4/fpm/pool.d/www.conf /etc/php/8.4/fpm/pool.d/www.conf.disabled`)
 2. Copy the Nginx vhost (`server-setup/nginx/members.wecmk.org.conf`) to:
    `/etc/nginx/sites-available/members.wecmk.org.conf`
    Update `ssl_certificate` / `ssl_certificate_key` to match the paths you noted in Step 0 (e.g., `/etc/letsencrypt/live/members.wecmk.org/fullchain.pem` and `privkey.pem`).
@@ -103,7 +104,7 @@ apt install -y nginx php8.1-fpm rsync
    ```bash
    ln -sfn /etc/nginx/sites-available/members.wecmk.org.conf /etc/nginx/sites-enabled/members.wecmk.org.conf
    rm -f /etc/nginx/sites-enabled/default
-   php-fpm8.1 -t
+   php-fpm8.4 -t
    nginx -t
    ```
 4. Back up the old in-place `project` directory (so `/data/web/members.wecmk.org/project` can become a symlink on first deploy):
@@ -116,7 +117,7 @@ apt install -y nginx php8.1-fpm rsync
    ```bash
    systemctl stop apache2
    systemctl disable apache2
-   systemctl enable --now php8.1-fpm
+   systemctl enable --now php8.4-fpm
    systemctl enable --now nginx
    ```
 6. Verify `https://members.wecmk.org` loads cleanly. If using Certbot, switch its renewal hook from Apache to Nginx (`certbot renew --dry-run` after installing `python3-certbot-nginx`).

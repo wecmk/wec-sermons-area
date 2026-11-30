@@ -3,12 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\AttachmentMetadataTypeRepository;
-use ApiPlatform\Core\Annotation\ApiResource;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @ApiResource()
- */
 #[ORM\Entity(repositoryClass: AttachmentMetadataTypeRepository::class)]
 class AttachmentMetadataType
 {
@@ -18,15 +14,15 @@ class AttachmentMetadataType
     private ?int $id = null;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN, options: ['default' => true])]
-    private ?bool $canBePublic = true;
+    private bool $canBePublic = true;
 
     public function __construct(
         #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 30)]
-        private ?string $type,
+        private string $type,
         #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 20)]
-        private ?string $name,
+        private string $name,
         #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-        private ?string $description,
+        private string $description,
         bool $canBePublic = true
     ) {
         $this->canBePublic = $canBePublic;

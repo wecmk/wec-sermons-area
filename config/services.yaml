@@ -12,7 +12,6 @@ services:
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
         bind:
             $filesystemBasePath: '%kernel.project_dir%/../media/'
-            $fileRootPath: '%kernel.project_dir%/../media'
             $projectDir: '%kernel.project_dir%'
             $mail_from_address: '%env(resolve:DEFAULT_FROM_ADDRESS)%'
             $mail_to_address: '%env(resolve:DEFAULT_TO_ADDRESS)%'
@@ -27,6 +26,8 @@ services:
     App\:
         resource: '../src/'
         exclude:
+            - '../src/Command/InitCommand.php'
+            - '../src/DataFixtures/'
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
@@ -41,4 +42,20 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+when@dev:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'
+        App\Command\InitCommand: ~
 
+when@test:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+        App\DataFixtures\:
+            resource: '../src/DataFixtures/'
+        App\Command\InitCommand: ~

@@ -2,22 +2,17 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use App\Entity\Traits\SoftDeletableTrait;
+use App\Entity\Traits\TimestampableTrait;
+use App\Repository\SeriesRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Traits\SoftDeletableTrait;
-use App\Entity\Traits\TimestampableTrait;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
-use App\Repository\SeriesRepository;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-/**
- * @ApiResource(attributes={"denormalization_context"={"api_allow_update":true}})
- */
 #[ORM\Entity(repositoryClass: SeriesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class Series implements \Stringable, SoftDeletableInterface
@@ -29,33 +24,27 @@ class Series implements \Stringable, SoftDeletableInterface
     use SoftDeletableTrait;
     use TimestampableTrait;
 
-    /**
-     * @ApiProperty(identifier=false)
-     */
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::INTEGER)]
     private ?int $id = null;
 
-    /**
-     * @ApiProperty(identifier=true)
-     */
     #[ORM\Column(type: 'uuid', unique: true)]
     #[SerializedName('id')]
     #[Groups(['user:write'])]
     private UuidInterface $uuid;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::STRING, length: 255)]
-    private ?string $name = null;
+    private string $name = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::TEXT)]
     private string $description = '';
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
-    private ?bool $complete = false;
+    private bool $complete = false;
 
     #[ORM\Column(type: \Doctrine\DBAL\Types\Types::BOOLEAN)]
-    private ?bool $isPublic = true;
+    private bool $isPublic = true;
 
     /**
      * @var \Doctrine\Common\Collections\Collection<int, \App\Entity\Event>
@@ -143,7 +132,7 @@ class Series implements \Stringable, SoftDeletableInterface
     }
 
     /**
-     * @return Collection|Event[]
+     * @return Collection<int, Event>
      */
     public function getEvents(): Collection
     {
