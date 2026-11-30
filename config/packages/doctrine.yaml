@@ -23,3 +23,7 @@ doctrine:
                 prefix: 'App\Entity'
                 alias: App
         report_fields_where_declared: true
+        filters:
+            soft_delete:
+                class: App\Doctrine\Filter\SoftDeleteFilter
+                enabled: true

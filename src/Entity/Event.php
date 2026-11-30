@@ -22,7 +22,7 @@ use App\Doctrine\ShortIdGenerator;
  */
 #[ORM\Entity(repositoryClass: EventRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class Event implements CanBeDownloaded
+class Event implements CanBeDownloaded, SoftDeletableInterface
 {
     /**
      * Hook SoftDeleteable behavior

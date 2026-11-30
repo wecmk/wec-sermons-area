@@ -20,7 +20,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  */
 #[ORM\Entity(repositoryClass: SeriesRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-class Series implements \Stringable
+class Series implements \Stringable, SoftDeletableInterface
 {
     /**
      * Hook SoftDeleteable behavior

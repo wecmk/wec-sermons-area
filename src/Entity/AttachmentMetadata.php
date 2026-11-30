@@ -209,12 +209,20 @@ class AttachmentMetadata
         return $this;
     }
 
-    public function getIsPublic(): ?bool
+    public function getIsPublic(): bool
     {
-        if ($this->type->getCanBePublic()) {
-            return $this->isPublic;
-        } else {
-            return $this->isPublic = false;
+        return $this->type?->getCanBePublic() === true && $this->isPublic;
+    }
+
+    public function isDownloadable(): bool
+    {
+        try {
+            return $this->event instanceof CanBeDownloaded
+                && !$this->event->isDeleted()
+                && $this->getIsPublic()
+                && $this->complete === true;
+        } catch (\Doctrine\ORM\EntityNotFoundException) {
+            return false;
         }
     }
 
