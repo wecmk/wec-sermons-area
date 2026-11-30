@@ -8,12 +8,15 @@ use Psr\Log\LoggerInterface;
 use Ramsey\Uuid\Exception\InvalidUuidStringException;
 use Ramsey\Uuid\Uuid;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\Exception\FileNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/api', name: 'api_')]
+#[IsGranted(new Expression("is_granted('ROLE_ADMIN') or is_granted('ROLE_API')"))]
 class ApiFilesResumableRestController extends AbstractController
 {
     #[Route(path: '/attachment_metadatas/{id}/binary', name: 'attachment_binary_put', methods: ['PUT'])]
@@ -34,16 +37,20 @@ class ApiFilesResumableRestController extends AbstractController
             return new Response('Missing Content-Range header.', Response::HTTP_BAD_REQUEST);
         }
 
-        $uploadedContent = new UploadedContent(
-            $contentRange,
-            $request->getContent()
-        );
-
         try {
+            $uploadedContent = new UploadedContent(
+                $contentRange,
+                $request->getContent()
+            );
+
             $pointer = $filesystemService->appendContentToFile($uuid, $uploadedContent);
             $fileMetadata = $filesystemService->getFileMetadata($uuid);
         } catch (FileNotFoundException) {
             throw $this->createNotFoundException('Attachment metadata not found.');
+        } catch (\InvalidArgumentException $e) {
+            return new Response($e->getMessage(), Response::HTTP_BAD_REQUEST);
+        } catch (\LogicException $e) {
+            return new Response($e->getMessage(), Response::HTTP_CONFLICT);
         }
 
         if ($pointer === (int) $fileMetadata->getContentLength()) {

@@ -49,11 +49,26 @@ class FilesystemService
         /** @var AttachmentMetadata $fileMetadata */
         $fileMetadata = $this->getFileMetadata($id);
 
+        if ($fileMetadata->getComplete() === true) {
+            throw new \LogicException('Attachment upload is already complete.');
+        }
+
+        $range = $uploadedContent->getUploadedContentRange();
+        $expectedLength = (int) $fileMetadata->getContentLength();
+        if ($expectedLength <= 0 || $range->totalSize() !== $expectedLength || $range->endsAt() >= $expectedLength) {
+            throw new \InvalidArgumentException('Content-Range does not match expected attachment size.');
+        }
+
+        $content = (string) $uploadedContent->getContent();
+        if (strlen($content) !== $range->length()) {
+            throw new \InvalidArgumentException('Uploaded chunk length does not match Content-Range.');
+        }
+
         return $this->filesystem->writeContentToFile(
-            $fileMetadata->getUuid(),
-            (string) $uploadedContent->getContent(),
-            $uploadedContent->getUploadedContentRange()->startsAt(),
-            $uploadedContent->getUploadedContentRange()->length()
+            $fileMetadata->getUuid()->toString(),
+            $content,
+            $range->startsAt(),
+            $range->length()
         );
     }
 

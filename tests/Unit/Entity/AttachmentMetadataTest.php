@@ -33,6 +33,8 @@ final class AttachmentMetadataTest extends TestCase
         $attachment = new AttachmentMetadata();
 
         self::assertFalse($attachment->getComplete());
+        self::assertFalse($attachment->getIsPublic());
+        self::assertFalse($attachment->isDownloadable());
         self::assertSame('sha512', $attachment->getHashAlgo());
         self::assertSame('', $attachment->getHash());
     }

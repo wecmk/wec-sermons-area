@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller;
 
 use App\Tests\Functional\DatabaseWebTestCase;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class SecurityControllerTest extends DatabaseWebTestCase
 {
@@ -21,6 +23,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
 
         $crawler = $this->client->request('GET', '/login');
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextSame('.form-signin a[href="https://www.wecmk.org/privacy-policy/"]', 'Privacy Policy');
 
         $form = $crawler->filter('form')->form([
             '_username' => 'member1',
@@ -31,6 +34,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         self::assertResponseRedirects('/');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('a[href="https://www.wecmk.org/privacy-policy/"]');
     }
 
     public function testLoginRejectsInvalidPassword(): void
@@ -50,12 +54,50 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         self::assertSelectorExists('.alert');
     }
 
-    public function testLogoutEndsSession(): void
+    public function testLoginRejectsInvalidCsrfToken(): void
+    {
+        $this->createUser('member1', 'secret123', ['ROLE_USER']);
+
+        $this->client->request('POST', '/login', [
+            '_username' => 'member1',
+            '_password' => 'secret123',
+            '_csrf_token' => 'invalid-token',
+        ]);
+
+        self::assertResponseRedirects('/login');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('.alert');
+
+        $this->client->request('GET', '/');
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testLogoutRequiresCsrfTokenAndEndsSession(): void
     {
         $user = $this->createUser('member1', 'secret123', ['ROLE_USER']);
         $this->client->loginUser($user);
 
+        // Logout without a valid CSRF token must be rejected and leave the session active
         $this->client->request('GET', '/logout');
+        self::assertFalse($this->client->getResponse()->isRedirection());
+
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+
+        // Generate a valid CSRF logout token tied to the current session
+        $request = $this->client->getRequest();
+        $session = $request->getSession();
+        /** @var RequestStack $requestStack */
+        $requestStack = self::getContainer()->get(RequestStack::class);
+        $requestStack->push($request);
+        /** @var CsrfTokenManagerInterface $csrfTokenManager */
+        $csrfTokenManager = self::getContainer()->get(CsrfTokenManagerInterface::class);
+        $logoutToken = $csrfTokenManager->getToken('logout')->getValue();
+        $session->save();
+        $requestStack->pop();
+
+        $this->client->request('GET', '/logout?_csrf_token=' . urlencode($logoutToken));
         self::assertResponseRedirects();
 
         $this->client->request('GET', '/');

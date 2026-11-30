@@ -35,4 +35,16 @@ final class UploadedContentRangeTest extends TestCase
         $this->assertEquals(200, $range->totalSize());
         $this->assertEquals(199, $range->length());
     }
+
+    public function testInvalidHeaderThrowsException(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new UploadedContentRange('invalid-header');
+    }
+
+    public function testOutOfBoundsRangeThrowsException(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new UploadedContentRange('bytes 10-20/15');
+    }
 }
