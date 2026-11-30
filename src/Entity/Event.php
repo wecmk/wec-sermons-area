@@ -291,19 +291,43 @@ class Event implements CanBeDownloaded, SoftDeletableInterface
         return $this;
     }
 
-    public function filename($extension)
+    public function filename(?string $extension): string
     {
-        return $this->getDate()->format("Y-m-d")
-                . $this->formatFileNamePart($this->getApm())
-                . $this->formatFileNamePart($this->getReading())
-                . $this->formatFileNamePart($this->getTitle())
-                . $this->formatFileNamePart($this->getSpeaker())
-                . $extension;
+        return $this->getDate()->format('Y-m-d')
+            . $this->formatFileNamePart($this->getApm())
+            . $this->formatFileNamePart($this->getReading())
+            . $this->formatFileNamePart($this->getTitle())
+            . $this->formatFileNamePart($this->getSpeaker())
+            . $this->normalizeExtension($extension);
     }
 
-    private function formatFileNamePart($stringPart)
+    private function formatFileNamePart(?string $stringPart): string
     {
-        return (empty($stringPart)) ? "" : " - " . $stringPart;
+        $sanitized = $this->sanitizeFilenamePart($stringPart);
+
+        return $sanitized === '' ? '' : ' - ' . $sanitized;
+    }
+
+    private function sanitizeFilenamePart(?string $part): string
+    {
+        if ($part === null || $part === '') {
+            return '';
+        }
+
+        $sanitized = preg_replace('/[\x00-\x1F\x7F]+/', '', $part) ?? '';
+        $sanitized = str_replace(['/', '\\'], '-', $sanitized);
+
+        return trim($sanitized);
+    }
+
+    private function normalizeExtension(?string $extension): string
+    {
+        $clean = $this->sanitizeFilenamePart($extension);
+        if ($clean === '' || $clean === '.') {
+            return '';
+        }
+
+        return str_starts_with($clean, '.') ? $clean : '.' . $clean;
     }
 
     public function getSpeaker(): ?string
@@ -354,13 +378,17 @@ class Event implements CanBeDownloaded, SoftDeletableInterface
         return $this;
     }
 
-    public function getFilename($extension)
+    public function getFilename(?string $extension): string
     {
-        return $this->getDate()->format('Y-m-d') . "-"
-            . $this->getApm() . "-"
-            . $this->getReading() . "-"
-            . $this->getTitle() . "-"
-            . $this->getSpeaker() . "-"
-            . $this->getLegacyId();
+        $parts = array_filter([
+            $this->getDate()->format('Y-m-d'),
+            $this->sanitizeFilenamePart($this->getApm()),
+            $this->sanitizeFilenamePart($this->getReading()),
+            $this->sanitizeFilenamePart($this->getTitle()),
+            $this->sanitizeFilenamePart($this->getSpeaker()),
+            $this->sanitizeFilenamePart($this->getLegacyId()),
+        ], static fn (string $part): bool => $part !== '');
+
+        return implode('-', $parts) . $this->normalizeExtension($extension);
     }
 }
