@@ -10,11 +10,9 @@
 
 {% block header_right %}
     <form name="search" class="header-search__form" method="get" action="{{ path('sermons_home') }}">
-        <div class="input-group mb-3 header-search" class="">
+        <div class="input-group mb-3 header-search">
             <input type="text" class="form-control" name="q" placeholder="Search all sermons" aria-label="search sermons" value="{{ searchQuery }}">
-            <div class="input-group-append">
-                <button class="btn btn-primary" type="submit">Search</button>
-            </div>
+            <button class="btn btn-primary" type="submit">Search</button>
         </div>
     </form>
 {% endblock %}
@@ -23,13 +21,12 @@
     <div class="container sermons-navigation-container">
         <div class="d-block d-md-none">
             <div class="flash-message alert alert-info container" role="alert">
-                To download or stream, please scroll to the right <span
-                    class="glyphicon glyphicon-circle-arrow-right"></span>
+                To download or stream, please scroll to the right <span aria-hidden="true">&rarr;</span>
             </div>
         </div>
         <div class="btn-group-lg" role="group" aria-label="...">
             <div class="btn-group" role="group">
-                <a type="btn btn-secondary" class="btn btn-secondary" href="{% if mainPage is defined %}{{ path('search_all') }}{% else %}{{ path('sermons_home') }}{% endif %}">
+                <a class="btn btn-secondary" href="{% if mainPage is defined %}{{ path('search_all') }}{% else %}{{ path('sermons_home') }}{% endif %}">
                     Back to Sermons
                 </a>
             </div>

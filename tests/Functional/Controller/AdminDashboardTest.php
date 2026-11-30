@@ -34,7 +34,14 @@ final class AdminDashboardTest extends DatabaseWebTestCase
         // Dashboard
         $this->client->request('GET', '/admin');
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('EasyAdmin', (string) $this->client->getResponse()->getContent());
+        $dashboardContent = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('EasyAdmin', $dashboardContent);
+        self::assertStringNotContainsString('Stop impersonation', $dashboardContent);
+
+        /** @var \Symfony\Component\Routing\RouterInterface $router */
+        $router = static::getContainer()->get('router');
+        self::assertSame('/admin', $router->generate('admin'));
+        self::assertNull($router->getRouteCollection()->get('some_route_name'));
 
         // Events CRUD
         $this->client->request('GET', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(EventCrudController::class));

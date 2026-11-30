@@ -247,4 +247,32 @@ final class SermonsControllerTest extends DatabaseWebTestCase
         // Only user reload + bible_books + series findAll (<= 3 queries)
         self::assertLessThanOrEqual(3, $seriesDbCollector->getQueryCount());
     }
+
+    public function testOnlyDownloadableAttachmentsRenderWithUniqueIdsAndCleanMarkup(): void
+    {
+        $user = $this->createUser('member1');
+        $audioType = $this->createAttachmentType('sermon-recording', 'Sermon', true);
+        $event = $this->createEvent(
+            title: 'Downloadable Check Sermon',
+            youTubeLink: 'https://youtu.be/example123'
+        );
+
+        $downloadable = $this->createAttachment($event, $audioType, 'ready-audio', isPublic: true, complete: true);
+        $incomplete = $this->createAttachment($event, $audioType, 'partial-audio', isPublic: true, complete: false);
+        $private = $this->createAttachment($event, $audioType, 'private-audio', isPublic: false, complete: true);
+
+        $this->client->loginUser($user);
+        $crawler = $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('id="download-' . $downloadable->getUuid()->toString() . '"', $content);
+        self::assertStringContainsString('id="stream-' . $downloadable->getUuid()->toString() . '"', $content);
+        self::assertStringNotContainsString($incomplete->getUuid()->toString(), $content);
+        self::assertStringNotContainsString($private->getUuid()->toString(), $content);
+        self::assertStringNotContainsString("ga('send'", $content);
+        self::assertStringNotContainsString('glyphicon', $content);
+        self::assertCount(1, $crawler->filter('#download-' . $downloadable->getUuid()->toString()));
+        self::assertCount(1, $crawler->filter('#stream-' . $downloadable->getUuid()->toString()));
+    }
 }

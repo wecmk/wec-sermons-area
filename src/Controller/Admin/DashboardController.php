@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 class DashboardController extends AbstractDashboardController
 {
-    #[Route('/admin', name: 'some_route_name')]
+    #[Route('/admin', name: 'admin')]
     public function index(): Response
     {
         return parent::index();
@@ -51,9 +51,7 @@ class DashboardController extends AbstractDashboardController
             MenuItem::linkToCrud('Series', 'fa fa-cubes', Series::class),
 
             MenuItem::section('Manage Users'),
-            MenuItem::linkToCrud('Users', 'fa  fa-user', User::class),
-            MenuItem::section()->setPermission('CAN_SWITCH_USER'),
-            MenuItem::linkToExitImpersonation('Stop impersonation', 'fa fa-exit')->setPermission('ROLE_ALLOWED_TO_SWITCH')->setPermission('CAN_SWITCH_USER'),
+            MenuItem::linkToCrud('Users', 'fa fa-user', User::class),
 
             MenuItem::section('Quick Links'),
             MenuItem::linkToRoute('Sermons list', 'fa fa-list', 'sermons_home'),
