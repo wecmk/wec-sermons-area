@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\Series;
@@ -7,10 +9,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method Series|null find($id, $lockMode = null, $lockVersion = null)
- * @method Series|null findOneBy(array $criteria, array $orderBy = null)
- * @method Series[]    findAll()
- * @method Series[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Series>
  */
 class SeriesRepository extends ServiceEntityRepository
 {
@@ -19,24 +18,26 @@ class SeriesRepository extends ServiceEntityRepository
         parent::__construct($registry, Series::class);
     }
 
-    public function findByIsPublic($isPublic)
+    /**
+     * @return Series[]
+     */
+    public function findByIsPublic(bool $isPublic): array
     {
-        return $this->findBy(["isPublic" => $isPublic], ['Date']);
+        return $this->findBy(['isPublic' => $isPublic], ['startDate' => 'DESC']);
     }
 
-    public function findAllByQuery($query)
+    /**
+     * @return Series[]
+     */
+    public function findAllByQuery(string $query): array
     {
-        $query = $this->createQueryBuilder("r")
-            ->where('r.id = ?1')
-            ->orWhere('r.uuid LIKE ?2')
-            ->orWhere('r.name LIKE ?3')
-            ->orWhere('r.name LIKE ?4')
-            ->setParameter(1, $query)
-            ->setParameter(2, "%" . $query . "%")
-            ->setParameter(3, "%" . $query . "%")
-            ->setParameter(4, "%" . $query . "%")
-            ->getQuery();
-
-        return $query->execute();
+        return $this->createQueryBuilder('r')
+            ->where('r.id = :exact')
+            ->orWhere('r.uuid LIKE :like')
+            ->orWhere('r.name LIKE :like')
+            ->setParameter('exact', $query)
+            ->setParameter('like', '%' . $query . '%')
+            ->getQuery()
+            ->execute();
     }
 }

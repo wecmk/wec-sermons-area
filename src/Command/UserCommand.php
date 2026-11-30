@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Command;
 
 use App\Services\User\UserService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -18,8 +19,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class UserCommand extends Command
 {
-    public function __construct(private readonly UserService $userService, ?string $name = null)
-    {
+    public function __construct(
+        private readonly UserService $userService,
+        ?string $name = null,
+    ) {
         parent::__construct($name);
     }
 
@@ -35,9 +38,16 @@ class UserCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $username = (string) $input->getArgument('user');
-        $roleToAdd = $input->getOption('add-role');
+        $action = strtolower(trim((string) $input->getArgument('action')));
 
-        if ($roleToAdd === null || $roleToAdd === '') {
+        if ($action !== 'promote') {
+            $io->error(sprintf('Unsupported action "%s". Supported actions: promote.', $action));
+
+            return Command::INVALID;
+        }
+
+        $roleToAdd = $input->getOption('add-role');
+        if (!is_string($roleToAdd) || trim($roleToAdd) === '') {
             $io->error('Please provide a role via --add-role=ROLE_...');
 
             return Command::INVALID;
@@ -51,9 +61,9 @@ class UserCommand extends Command
         }
 
         try {
-            $this->userService->promote($username, (string) $roleToAdd);
-            $io->success(sprintf('User "%s" promoted to "%s".', $username, (string) $roleToAdd));
-        } catch (InvalidArgumentException $e) {
+            $this->userService->promote($username, trim($roleToAdd));
+            $io->success(sprintf('User "%s" promoted to "%s".', $username, trim($roleToAdd)));
+        } catch (\InvalidArgumentException $e) {
             $io->warning('Invalid argument: ' . $e->getMessage());
 
             return Command::FAILURE;
