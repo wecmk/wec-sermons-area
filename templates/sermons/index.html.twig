@@ -10,11 +10,9 @@
 
 {% block header_right %}
     <form name="search" class="header-search__form" method="get" action="{{ path('sermons_home') }}">
-        <div class="input-group mb-3 header-search" class="">
+        <div class="input-group mb-3 header-search">
             <input type="text" class="form-control" name="q" placeholder="Search all sermons" aria-label="search sermons" value="{{ searchQuery }}">
-            <div class="input-group-append">
-                <button class="btn btn-primary" type="submit">Search</button>
-            </div>
+            <button class="btn btn-primary" type="submit">Search</button>
         </div>
     </form>
 {% endblock %}
@@ -23,8 +21,7 @@
     <div class="container sermons-navigation-container">
         <div class="d-block d-md-none">
             <div class="flash-message alert alert-info container" role="alert">
-                To download or stream, please scroll to the right <span
-                    class="glyphicon glyphicon-circle-arrow-right"></span>
+                To download or stream, please scroll to the right <span aria-hidden="true">&rarr;</span>
             </div>
         </div>
         <div class="btn-group-lg" role="group" aria-label="...">
@@ -37,14 +34,14 @@
                 </div>
             {% endif %}
             <div class="btn-group" role="group">
-                <a type="btn btn-secondary" class="btn btn-secondary" href="{{ path("sermons_list_series") }}">
+                <a class="btn btn-secondary" href="{{ path("sermons_list_series") }}">
                     List all Series
                 </a>
             </div>
 
             {% if is_granted("ROLE_ADMIN") %}
                 <div class="btn-group" role="group">
-                    <a type="btn btn-secondary" class="btn btn-secondary" href="{{ "/admin?crudAction=new&crudControllerFqcn=App%5CController%5CAdmin%5CEventCrudController" }}">
+                    <a class="btn btn-secondary" href="{{ ea_url().setDashboard('App\\Controller\\Admin\\DashboardController').setController('App\\Controller\\Admin\\EventCrudController').setAction('new') }}">
                         Add new Event
                     </a>
                 </div>
@@ -52,7 +49,7 @@
 
             {% if is_granted("ROLE_ADMIN") and series is defined %}
                 <div class="btn-group" role="group">
-                    <a type="btn btn-secondary" class="btn btn-secondary" href="{{ "/admin?crudAction=edit&crudControllerFqcn=App%5CController%5CAdmin%5CSeriesCrudController&entityId=" ~ series.Id }}">
+                    <a class="btn btn-secondary" href="{{ ea_url().setDashboard('App\\Controller\\Admin\\DashboardController').setController('App\\Controller\\Admin\\SeriesCrudController').setAction('edit').setEntityId(series.id) }}">
                         Edit Series
                     </a>
                 </div>
@@ -114,61 +111,40 @@
                             {{ entity.Speaker }}
                         </td>
 
-                        {% set GAString = entity.Date|date('d-m-Y') ~ " - " ~ entity.Apm %}
-
                         <td>
                             {% for attachmentMetadata in entity.attachmentMetadata %}
-                                <div>
-                                    {% if not entity.corrupt and attachmentMetadata.type.canBePublic %}
+                                {% if not entity.corrupt and attachmentMetadata.isDownloadable %}
+                                    <div>
                                         {% if attachmentMetadata.type.type == "sermon-recording" %}
-                                            <a class="btn btn-primary" style="margin-top: 5px;" id="{{ attachmentMetadata.uuid }}"
-                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': "true" }) }}" onClick="
-                                                       ga('send', {
-                                                           'hitType': 'event', // Required.
-                                                           'eventCategory': 'Media', // Required.
-                                                           'eventAction': 'Download', // Required.
-                                                           'eventLabel': '{{ GAString }}'
-                                                       });"                                           
+                                            <a class="btn btn-primary" style="margin-top: 5px;" id="download-{{ attachmentMetadata.uuid }}"
+                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': 'true'}) }}"
                                                >Download</a>&nbsp;
-                                            <a class="btn btn-primary" style="margin-top: 5px;" id="{{ attachmentMetadata.uuid }}"
-                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': "false" }) }}" onClick="
-                                                       ga('send', {
-                                                           'hitType': 'event', // Required.
-                                                           'eventCategory': 'Media', // Required.
-                                                           'eventAction': 'Stream', // Required.
-                                                           'eventLabel': '{{ GAString }}'
-                                                       });
-                                               ">Stream</a>
+                                            <a class="btn btn-primary" style="margin-top: 5px;" id="stream-{{ attachmentMetadata.uuid }}"
+                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': 'false'}) }}"
+                                               >Stream</a>
                                         {% else %}
-                                            <a class="btn btn-primary" style="margin-top: 5px;" id="{{ attachmentMetadata.uuid }}"
-                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': "false" }) }}" onClick="
-                                                       ga('send', {
-                                                           'hitType': 'event', // Required.
-                                                           'eventCategory': 'Media', // Required.
-                                                           'eventAction': '{{ attachmentMetadata.type.name }}', // Required.
-                                                           'eventLabel': '{{ GAString }}'
-                                                       });
-                                               ">{{ attachmentMetadata.type.name }}</a><br />
+                                            <a class="btn btn-primary" style="margin-top: 5px;" id="attachment-{{ attachmentMetadata.uuid }}"
+                                               href="{{ path('attachment_index', {'uuid': attachmentMetadata.uuid, 'force-dl': 'false'}) }}"
+                                               >{{ attachmentMetadata.type.name }}</a><br />
                                         {% endif %}
-                                    {%  endif %}
-                                </div>
+                                    </div>
+                                {% endif %}
                             {% endfor %}
 
                             {% if entity.id == 999999 %}
-                                {{ include('components/button-item-conditional-show.html.twig', {'url': 'https://www.wecmk.org/?p=2224', 'eventLabel': 'Sunday Services', 'linkText': 'Watch Now' }) }}
+                                {{ include('components/button-item-conditional-show.html.twig', {'url': 'https://www.wecmk.org/?p=2224', 'linkText': 'Watch Now'}) }}
                             {% endif %}
 
                             {% if entity.corrupt %}
                                 <span>Audio unavailable</span>
                             {% else %}
                                 {% if entity.YouTubeLink is defined and entity.YouTubeLink is not empty %}
-                                    {% set label = entity.Date|date('d-m-Y') ~ "-" ~ entity.Apm %}
-                                    {{ include('components/button-item-conditional-show.html.twig', {'url': entity.YouTubeLink, 'eventLabel': "Watch", 'linkText': "Watch" }) }}
+                                    {{ include('components/button-item-conditional-show.html.twig', {'url': entity.YouTubeLink, 'linkText': 'Watch'}) }}
                                 {% endif %}
                             {% endif %}
 
                             {% if is_granted("ROLE_ADMIN") %}
-                                {{ include('components/button-item.html.twig', {'url': "/admin?crudAction=edit&crudControllerFqcn=App%5CController%5CAdmin%5CEventCrudController&entityId=" ~ entity.Id, 'linkText': "Edit"}) }}
+                                {{ include('components/button-item.html.twig', {'url': ea_url().setDashboard('App\\Controller\\Admin\\DashboardController').setController('App\\Controller\\Admin\\EventCrudController').setAction('edit').setEntityId(entity.id), 'linkText': 'Edit'}) }}
                             {% endif %}
 
                         </td>                      
@@ -190,7 +166,7 @@
                     <ul class="pagination">
                         {% set isDisabled = thisPage == 1 ? 'disabled' %}
                         <li class="page-item {{ isDisabled }}">
-                            <a class="page-link {{ isDisabled }}" href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: 1})) }}" class="page-link">
+                            <a class="page-link {{ isDisabled }}" href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: 1})) }}">
                                 <span>First</span>
                             </a>
                         </li>
@@ -203,7 +179,7 @@
                         </li>
 
                         {# Render each page number #}
-                        {% for i in startPages..maxPages %}
+                        {% for i in startPages..maxPagesToDisplay %}
                             {% set isCurrentPage = thisPage == i %}
                             {% set active = isCurrentPage ? 'active' : '' %}
                             {% set disabledObject = isCurrentPage ? 'span' : 'a' %}
@@ -215,12 +191,15 @@
                             </li>
                         {% endfor %}
 
-                        <li {{ thisPage == maxPages ? 'class="page-item disabled"' }}>
-                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: thisPage+1 <= maxPages ? thisPage+1 : thisPage})) }}" class="page-link">»</a>
+                        <li class="page-item{{ thisPage >= maxPages ? ' disabled' }}">
+                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: thisPage+1 <= maxPages ? thisPage+1 : maxPages})) }}" class="page-link" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                                <span class="visually-hidden">Next</span>
+                            </a>
                         </li>
 
-                        <li {{ thisPage == maxPages ? 'class="page-item disabled"' }}>
-                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: maxPagesToDisplay})) }}" class="page-link">
+                        <li class="page-item{{ thisPage >= maxPages ? ' disabled' }}">
+                            <a href="{{ path(app.request.attributes.get('_route'), paginationRouteParams|merge({page: maxPages})) }}" class="page-link">
                                 <span>Last</span>
                             </a>
                         </li>

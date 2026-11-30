@@ -44,9 +44,9 @@ class SermonsController extends AbstractController
         $resultsCount = count($results);
         $searchQueryDisplay = $isSearchAll ? '' : $searchQuery;
 
-        $startPages = ($page - 10) > 0 ? $page - 10 : 1;
         $maxPages = max(1, (int) ceil($resultsCount / $limit));
-        $maxPagesToDisplay = $maxPages > $page + 10 ? $page + 10 : $maxPages;
+        $maxPagesToDisplay = min($maxPages, $page + 10);
+        $startPages = min($maxPagesToDisplay, max(1, $page - 10));
 
         return $this->render('sermons/index.html.twig', [
             'results' => $results,
@@ -54,8 +54,8 @@ class SermonsController extends AbstractController
             'searchQuery' => $searchQueryDisplay,
             'showReset' => !$isSearchAll,
             'startPages' => $startPages,
-            'maxPages' => $maxPagesToDisplay,
-            'maxPagesToDisplay' => $maxPages,
+            'maxPages' => $maxPages,
+            'maxPagesToDisplay' => $maxPagesToDisplay,
             'thisPage' => $page,
         ]);
     }
