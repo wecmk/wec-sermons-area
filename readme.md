@@ -50,7 +50,6 @@ Copy `.env` to `.env.local` and configure local overrides (such as `DATABASE_URL
 
 ```shell
 composer install
-php bin/console importmap:install
 ```
 
 ### 4. Migrate & Seed Database
@@ -78,10 +77,13 @@ symfony serve
 ## Quality Checks
 
 ```shell
+php bin/console cache:warmup --env=test
 composer lint
 composer phpstan
 composer test
 ```
+
+> Note: `composer phpstan` requires the `test` container cache (`cache:warmup --env=test`) to exist.
 
 ## Cron Jobs (Production)
 
