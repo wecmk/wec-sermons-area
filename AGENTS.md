@@ -10,7 +10,7 @@ WEC Members (`members.wecmk.org`) — Symfony 7.4 sermon archive & media managem
 - **Minimal diffs:** Edit only task-required lines; do not reformat, reorder imports, or refactor untouched code.
 - **Avoid redundant context:** Batch independent reads/searches in parallel, do not re-read files already in context, and keep replies concise (skip repeating unchanged code or full command transcripts).
 - **Prompt the user for long/heavy test runs:** Do **not** automatically run the full DB/functional test suite, multi-file functional tests, full-repo PHPStan, or full Rector checks when they may be slow or produce large output. Instead, give the user the exact command(s) to run manually, pause, and wait for the user to paste the CLI output before continuing.
-- **Keep `PROJECT_MAP.md` in sync:** Update it whenever routes, entities, services, listeners, commands, or test files are added, renamed, or removed.
+- **Keep agent docs lean & in sync:** Update `PROJECT_MAP.md` when routes, entities, services, listeners, commands, or tests change. Update `AGENTS.md` *only* if a repo-wide invariant, auth rule, or verification command changes—revise existing lines in place rather than appending bloat.
 
 ## Verification Commands
 
@@ -50,6 +50,3 @@ WEC Members (`members.wecmk.org`) — Symfony 7.4 sermon archive & media managem
 - Avoid N+1 queries on sermon/attachment listings: use eager-join helpers in `EventRepository::createWithRelationsQueryBuilder()` and `AttachmentMetadataRepository::createWithRelationsQueryBuilder()`, and `Doctrine\ORM\Tools\Pagination\Paginator(..., fetchJoinCollection: true)` for paginated joins.
 - Functional tests extend `tests/Functional/DatabaseWebTestCase.php`, which initializes schema once, wipes tables + `var/test-media/` between tests, and provides `createUser()`, `createSeries()`, `createEvent()`, `createAttachmentType()`, `createAttachment()`, and `createBibleBook()`.
 - Pure unit tests belong in `tests/Unit/` (or `tests/App/`) and must not require a database.
-
-
-Is this a suitable AGENTS.md to optimise for Agent tokens and quality
