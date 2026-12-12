@@ -14,7 +14,7 @@
         "doctrine/orm": "^2.18|^3.0",
         "easycorp/easyadmin-bundle": "^4",
         "google/apiclient": "~2.0",
-        "knpuniversity/oauth2-client-bundle": "^2.8",
+        "knpuniversity/oauth2-client-bundle": "^2.20",
         "league/oauth2-google": "^4.0",
         "nelmio/cors-bundle": "^2.1",
         "phpdocumentor/reflection-docblock": "^5.4",
