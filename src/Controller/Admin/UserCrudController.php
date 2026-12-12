@@ -59,7 +59,7 @@ class UserCrudController extends AbstractCrudController
         $plainPassword = $user->getPlainPassword();
         if ($plainPassword !== null && $plainPassword !== '') {
             $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
-            $user->eraseCredentials();
+            $user->clearPlainPassword();
         }
     }
 }

@@ -42,7 +42,7 @@ class UserService
         $plainPassword = $user->getPlainPassword();
         if (($user->getPassword() === '' || $user->getPassword() === '0') && $plainPassword !== null && $plainPassword !== '') {
             $user->setPassword($this->passwordHasher->hashPassword($user, $plainPassword));
-            $user->eraseCredentials();
+            $user->clearPlainPassword();
         }
         $this->em->persist($user);
         $this->em->flush();

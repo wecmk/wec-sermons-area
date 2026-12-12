@@ -94,15 +94,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
         return $this;
     }
 
-    /**
-     * @see UserInterface
-     */
-    public function getSalt(): ?string
-    {
-        // not needed when using the "bcrypt" algorithm in security.yaml
-        return null;
-    }
-
     public function getPlainPassword(): ?string
     {
         return $this->plainPassword;
@@ -115,12 +106,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, \String
         return $this;
     }
 
+    public function clearPlainPassword(): void
+    {
+        $this->plainPassword = null;
+    }
+
     /**
      * @see UserInterface
      */
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        $this->plainPassword = null;
+        $this->clearPlainPassword();
     }
 
     public function getEmail(): ?string
