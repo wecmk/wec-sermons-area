@@ -426,15 +426,15 @@
         ]
     },
     "symfony/notifier": {
-        "version": "6.0",
+        "version": "7.4",
         "recipe": {
             "repo": "github.com/symfony/recipes",
-            "branch": "master",
+            "branch": "main",
             "version": "5.0",
-            "ref": "c31585e252b32fe0e1f30b1f256af553f4a06eb9"
+            "ref": "b912054fd9639f5fad62493cc24439048c2fd045"
         },
         "files": [
-            "./config/packages/notifier.yaml"
+            "config/packages/notifier.yaml"
         ]
     },
     "symfony/options-resolver": {
