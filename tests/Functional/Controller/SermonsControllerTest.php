@@ -142,7 +142,7 @@ final class SermonsControllerTest extends DatabaseWebTestCase
         self::assertResponseIsSuccessful();
         $content = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('Admin Visible Sermon', $content);
-        self::assertStringContainsString('/admin?crudAction=new', $content);
+        self::assertStringContainsString('/admin/event/new', $content);
         self::assertStringNotContainsString('https://members.wecmk.org/admin', $content);
     }
 

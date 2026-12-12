@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Controller;
 
 use App\Controller\Admin\EventCrudController;
-use App\Controller\Admin\SeriesCrudController;
-use App\Controller\Admin\UserCrudController;
 use App\Tests\Functional\DatabaseWebTestCase;
 
 final class AdminDashboardTest extends DatabaseWebTestCase
@@ -44,18 +42,18 @@ final class AdminDashboardTest extends DatabaseWebTestCase
         self::assertNull($router->getRouteCollection()->get('some_route_name'));
 
         // Events CRUD
-        $this->client->request('GET', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(EventCrudController::class));
+        $this->client->request('GET', '/admin/event');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('WEC Members Area Admin', (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('Pentecost', (string) $this->client->getResponse()->getContent());
 
         // Series CRUD
-        $this->client->request('GET', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(SeriesCrudController::class));
+        $this->client->request('GET', '/admin/series');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('Acts', (string) $this->client->getResponse()->getContent());
 
         // Users CRUD
-        $this->client->request('GET', '/admin?crudAction=index&crudControllerFqcn=' . urlencode(UserCrudController::class));
+        $this->client->request('GET', '/admin/user');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('admin', (string) $this->client->getResponse()->getContent());
     }

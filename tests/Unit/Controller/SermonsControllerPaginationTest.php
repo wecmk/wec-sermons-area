@@ -35,6 +35,11 @@ final class SermonsControllerPaginationTest extends TestCase
             /** @var array<string, mixed> */
             public array $capturedParams = [];
 
+            protected function isGranted(mixed $attribute, mixed $subject = null): bool
+            {
+                return true;
+            }
+
             /**
              * @param array<string, mixed> $parameters
              */
@@ -73,6 +78,11 @@ final class SermonsControllerPaginationTest extends TestCase
         ) extends SermonsController {
             /** @var array<string, mixed> */
             public array $capturedParams = [];
+
+            protected function isGranted(mixed $attribute, mixed $subject = null): bool
+            {
+                return true;
+            }
 
             /**
              * @param array<string, mixed> $parameters

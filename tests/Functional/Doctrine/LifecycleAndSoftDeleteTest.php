@@ -66,10 +66,7 @@ final class LifecycleAndSoftDeleteTest extends DatabaseWebTestCase
         $this->client->loginUser($admin);
 
         // Load Event CRUD index to obtain the rendered EasyAdmin delete CSRF token
-        $crawler = $this->client->request(
-            'GET',
-            '/admin?crudAction=index&crudControllerFqcn=' . urlencode(EventCrudController::class)
-        );
+        $crawler = $this->client->request('GET', '/admin/event');
         self::assertResponseIsSuccessful();
 
         $token = (string) $crawler->filter('#action-confirmation-form input[name="token"]')->attr('value');
