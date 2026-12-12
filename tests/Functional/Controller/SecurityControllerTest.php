@@ -10,11 +10,16 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
 final class SecurityControllerTest extends DatabaseWebTestCase
 {
-    public function testUnauthenticatedRootRedirectsToLogin(): void
+    public function testUnauthenticatedRootShowsPublicLandingPage(): void
     {
         $this->client->request('GET', '/');
 
-        self::assertResponseRedirects('/login');
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Wolverton Evangelical Church', $content);
+        self::assertStringContainsString('private sermon archive and media management portal', $content);
+        self::assertSelectorExists('a[href="/login"]');
+        self::assertSelectorTextSame('a[href="https://www.wecmk.org/privacy-policy/"]', 'Privacy Policy');
     }
 
     public function testLoginPageLoadsAndAuthenticatesValidUser(): void
@@ -69,7 +74,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('.alert');
 
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/listofseries');
         self::assertResponseRedirects('/login');
     }
 
@@ -100,7 +105,7 @@ final class SecurityControllerTest extends DatabaseWebTestCase
         $this->client->request('GET', '/logout?_csrf_token=' . urlencode($logoutToken));
         self::assertResponseRedirects();
 
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/listofseries');
         self::assertResponseRedirects('/login');
     }
 

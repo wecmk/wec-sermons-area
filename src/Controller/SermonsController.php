@@ -30,6 +30,10 @@ class SermonsController extends AbstractController
     #[Route(path: '/', name: 'home')]
     public function index(Request $request, EventSearchService $search): Response
     {
+        if (!$this->isGranted('ROLE_USER')) {
+            return $this->render('home/public.html.twig');
+        }
+
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = $this->itemsPerPage;
 

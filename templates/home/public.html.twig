@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% set breadcrumbs = {
+    "wecmk_public_home": "Home",
+    "members_area_home": "Members Area"
+} %}
+
+{% block title %}Wolverton Evangelical Church — Sermons & Media Area{% endblock %}
+
+{% block content %}
+    <div class="container py-4" style="max-width: 720px;">
+        <h2 class="mb-3">Wolverton Evangelical Church — Sermons &amp; Media Area</h2>
+        <p class="mb-4">
+            This application is the private sermon archive and media management portal for members and administrators of
+            Wolverton Evangelical Church. Church members can sign in to browse, search, stream, and download past
+            sermons. Authorised church administrators also use this portal to upload recordings and manage sermon
+            metadata, including syncing titles and privacy settings for the church's official YouTube channel.
+        </p>
+
+        <div class="d-flex align-items-center gap-3">
+            <a href="{{ path('login') }}" class="btn btn-primary">Login</a>
+            <a href="https://www.wecmk.org/privacy-policy/">Privacy Policy</a>
+        </div>
+    </div>
+{% endblock %}

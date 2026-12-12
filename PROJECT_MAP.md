@@ -31,7 +31,7 @@ On-demand structural index for `members.wecmk.org`. Consult this file before gre
 
 | Path | Method(s) | Route Name | Access | Handler |
 | --- | --- | --- | --- | --- |
-| `/` | GET | `sermons_home` | `ROLE_USER` | `src/Controller/SermonsController.php::index` (paginated list + `?q=` search, 16/page) |
+| `/` | GET | `sermons_home` | `PUBLIC_ACCESS` (landing) / `ROLE_USER` (sermons) | `src/Controller/SermonsController.php::index` (public info page when logged out; paginated list + `?q=` search, 16/page when logged in) |
 | `/sermons` | GET | `sermons_redirect` | `ROLE_USER` | `config/routes.yaml` (permanent redirect -> `/`) |
 | `/series/{uuid}` | GET | `sermons_list_by_series` | `ROLE_USER` | `src/Controller/SermonsController.php::searchField` |
 | `/speaker/{value}` | GET | `sermons_list_by_speaker` | `ROLE_USER` | `src/Controller/SermonsController.php::searchSpeaker` |
